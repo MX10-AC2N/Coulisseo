@@ -1,0 +1,106 @@
+# Suivi automatique des barèmes : compare les montants du code aux sources
+# officielles (Unédic, ministère du travail, MSA, service-public).
+#
+# Ce workflow ne modifie JAMAIS le code. Il signale :
+#   - un écart entre la valeur du code et la valeur publiée ;
+#   - une divergence entre deux sources officielles.
+# Il ouvre alors une issue avec le rapport et la source à vérifier. La mise à
+# jour du code reste une décision humaine, validée par un test.
+#
+# Fréquence : chaque lundi (les revalorisations tombent le 1er janvier, le
+# 1er juin et le 1er décembre pour le SMIC, le 1er janvier pour le PMSS et le
+# 1er juillet pour les allocations).
+name: Suivi des barèmes
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # chaque lundi à 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      rapport_seulement:
+        description: "Ne pas ouvrir d'issue, seulement publier le rapport"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: suivi-baremes
+  cancel-in-progress: true
+
+jobs:
+  controle:
+    name: Comparer aux sources officielles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer les sources
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer l'extracteur PDF (repli si pdftotext est absent)
+        run: pip install --quiet --disable-pip-version-check pypdf
+
+      - name: Contrôler les barèmes
+        id: controle
+        run: |
+          python3 scripts/verification-baremes.py --markdown > rapport-baremes.md
+          python3 scripts/verification-baremes.py --json > rapport-baremes.json
+          cat rapport-baremes.md
+
+      - name: Résumé dans le journal de l'exécution
+        run: |
+          {
+            echo "## Contrôle des barèmes"
+            echo ""
+            cat rapport-baremes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier le rapport en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-baremes
+          path: |
+            rapport-baremes.md
+            rapport-baremes.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Ouvrir ou compléter l'issue de suivi
+        if: ${{ inputs.rapport_seulement == false || github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ECARTS=$(python3 scripts/verification-baremes.py --ecarts)
+          if [ "$ECARTS" = "0" ]; then
+            echo "Aucun écart : les valeurs du code correspondent aux sources."
+            exit 0
+          fi
+
+          TITRE="Barèmes : $ECARTS valeur(s) publiée(s) à vérifier"
+          NUMERO=$(gh issue list --state open --limit 20 --json number,title \
+            --jq "[.[] | select(.title | startswith(\"Barèmes :\"))][0].number // empty")
+
+          if [ -n "$NUMERO" ]; then
+            gh issue comment "$NUMERO" --body-file rapport-baremes.md
+            echo "Issue #$NUMERO complétée."
+          else
+            {
+              echo "### Ce qu'il faut faire"
+              echo ""
+              echo "1. Vérifier la valeur publiée sur la source officielle (lien dans le tableau)."
+              echo "2. Si elle est correcte : mettre à jour \`src/lib/calculs.ts\` **et** le test associé."
+              echo "3. Si elle ne l'est pas : ne rien changer, et signaler pourquoi dans un commentaire."
+              echo ""
+              echo "Aucune modification automatique n'est faite : un barème engage le droit des personnes."
+              echo ""
+              cat rapport-baremes.md
+            } > corps-issue.md
+            gh issue create --title "$TITRE" --body-file corps-issue.md
+            echo "Issue ouverte."
+          fi
