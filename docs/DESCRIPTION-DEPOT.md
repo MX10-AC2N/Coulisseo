@@ -48,7 +48,7 @@ chaque push sur `main`, sur `https://mx10-ac2n.github.io/Coulisseo/`.
 | `Prévisualisation — pull request` | PR ouverte ou mise à jour | construit le site et le dépose en artefact téléchargeable dans l'onglet Actions |
 | `Publication — version` | tag `v*` | crée une GitHub Release avec le site en archive |
 | `Sécurité — CodeQL` | push sur `main`, le 1er du mois | analyse de sécurité JavaScript/TypeScript |
-| `Rappel — vérifier les barèmes` | 2 janvier et 2 juillet | ouvre un ticket pour mettre à jour SMIC, PMSS et AJ minimale |
+| `Suivi des barèmes` | chaque lundi | compare les montants du code aux sources officielles et ouvre une issue si un écart apparaît |
 
 ## 7. Dependabot
 
@@ -68,3 +68,21 @@ npm run check                       # typage + tests + build, comme la CI
 npm version minor                   # 2.1.0
 git push --follow-tags              # déclenche « Publication — version »
 ```
+
+## 10. Protection de la branche `main`
+
+GitHub affiche *« Your main branch isn't protected »*. Réglage recommandé :
+*Settings ▸ Branches ▸ Add rule*, pattern `main` :
+
+- **Require status checks to pass before merging** : ✅ — ajouter `Node 20` et `Node 22` (les jobs
+  de la matrice CI).
+- **Block force pushes** : ✅ — **Allow deletions** : ❌.
+- **Require a pull request before merging** : ✅ si tu pushes par branches et PR ; ❌ si tu
+  continues à téléverser directement sur `main` (GitHub refuse alors les uploads directs).
+- **Do not allow bypassing the above settings** : ✅.
+
+Le détail des deux modes et le filet de sécurité automatique sont documentés dans
+[`BRANCHE-MAIN-PROTEE.md`](BRANCHE-MAIN-PROTEE.md).
+
+> En cas de push direct sur `main`, le workflow *Déploiement — GitHub Pages* ne publie qu'après
+> `npm run check` (typage + 111 tests + build) : une erreur ne peut pas atteindre le site en ligne.
