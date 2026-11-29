@@ -55,9 +55,9 @@ describe('Allocation journalière (guide p. 11)', () => {
     expect(calculAJ('A8', 5000, 507).plancherApplique).toBe(true);
   });
 
-  it('applique le plafond 174,80 €', () => {
+  it('applique le plafond 181,18 € (Unédic, paramètres utiles juillet 2026)', () => {
     const r = calculAJ('A8', 1_000_000, 2000);
-    expect(r.aj).toBe(174.8);
+    expect(r.aj).toBe(181.18);
     expect(r.plafondApplique).toBe(true);
   });
 

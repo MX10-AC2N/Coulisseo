@@ -56,7 +56,20 @@ export interface Contrat {
 /** Allocation journalière minimale (paramètre central A + B + C), depuis le 1er juillet 2023. */
 export const AJ_MIN = 31.96;
 /** Allocation journalière maximale, depuis le 1er janvier 2024. */
-export const AJ_MAX = 174.8;
+/**
+ * Allocation journalière maximale (annexes 8 et 10), pour 2026.
+ *
+ * Plafond théorique : 34,4 % d'un 365e du plafond annuel des contributions
+ * d'assurance chômage, soit 181,18 € par jour au 1er janvier 2026
+ * (Unédic, « Paramètres utiles », juillet 2026).
+ *
+ * Attention : le guide France Travail peut afficher une valeur antérieure
+ * (174,80 €) — c'est le document Unédic qui fait foi. La valeur est
+ * contrôlée automatiquement par `scripts/verification-barèmes.py` ; à chaque
+ * revalorisation du plafond des contributions AC, ce nombre doit être
+ * revu (et son test mis à jour).
+ */
+export const AJ_MAX = 181.18;
 /** Plancher de l'AJ calculée. */
 export const PLANCHER: Record<Annexe, number> = { A8: 38, A10: 44 };
 /** Heures requises dans la période de référence affiliation (PRA). */
@@ -123,6 +136,8 @@ export const SMIC_HORAIRE: { depuis: string; horaire: number }[] = [
   { depuis: '2024-11-01', horaire: 11.88 },
   { depuis: '2026-01-01', horaire: 12.02 },
   { depuis: '2026-06-01', horaire: 12.31 },
+  // Décret du 25 novembre 2026 : + 1,6 % au 1er décembre 2026.
+  { depuis: '2026-12-01', horaire: 12.51 },
 ];
 
 export interface Smic {
