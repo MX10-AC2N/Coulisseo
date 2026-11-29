@@ -1,0 +1,159 @@
+{
+  "commentaire": "Sources officielles surveillées par le workflow .github/workflows/suivi-baremes.yml. Chaque paramètre pointe sur des pages stables et sur des motifs d'extraction testés. Ne jamais extraire une valeur d'un blog, d'un forum ou d'un comparateur : uniquement une source officielle.",
+  "parametres": [
+    {
+      "id": "smic_horaire",
+      "cle": "smic_horaire",
+      "libelle": "SMIC horaire brut (dernière valeur)",
+      "indice": "Le SMIC est revalorisé par décret. Une nouvelle valeur s'applique à une date précise : vérifier la date d'entrée en vigueur avant de modifier `SMIC_HORAIRE`.",
+      "sources": [
+        {
+          "nom": "Service-Public — revalorisation du 1er décembre",
+          "url": "https://www.service-public.gouv.fr/particuliers/actualites/A17008",
+          "type": "html",
+          "patterns": [
+            "Smic horaire brut[^0-9€]{0,40}([0-9\\s.,]+)\\s*€"
+          ]
+        },
+        {
+          "nom": "Ministère du travail — Le SMIC",
+          "url": "https://travail-emploi.gouv.fr/le-smic-salaire-minimum-de-croissance",
+          "type": "html",
+          "kind": "smic_table",
+          "obsolete_si_inferieur": true
+        },
+        {
+          "nom": "Service-Public — F2300",
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2300",
+          "type": "html",
+          "obsolete_si_inferieur": true,
+          "patterns": [
+            "Smic horaire[^0-9€]{0,40}([0-9\\s.,]+)\\s*€"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pmss",
+      "cle": "pmss",
+      "libelle": "Plafond mensuel de la sécurité sociale (PMSS)",
+      "indice": "Le PMSS change au 1er janvier (arrêté). Il sert au plafond de cumul (118 %) : vérifier l'année concernée avant d'ajouter une entrée.",
+      "sources": [
+        {
+          "nom": "MSA — Plafond de la sécurité sociale",
+          "url": "https://www.msa.fr/lfp/employeur/plafond-securite-sociale-smic-minimum-garanti",
+          "type": "html",
+          "patterns": [
+            "plafond mensuel de la s[ée]curit[ée] sociale est fix[ée] [àa]\\s*([0-9\\s]+)\\s*€"
+          ]
+        },
+        {
+          "nom": "Unédic — Paramètres utiles",
+          "url": "https://www.unedic.org/publications/parametres-utiles",
+          "type": "html-pdf",
+          "pdf_link_regex": "href=\"([^\"]*parametres_utiles[^\"]*\\.pdf)\"",
+          "base": "https://www.unedic.org",
+          "patterns": [
+            "S[ée]curit[ée] sociale[^0-9€]{0,40}([0-9\\s]+)\\s*€"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aj_min",
+      "cle": "aj_min",
+      "libelle": "Allocation journalière minimale (base A + B + C)",
+      "indice": "C'est le montant de référence de la formule, pas un minimum versé. Fixé par l'Unédic ; il n'a pas été revalorisé au 1er juillet 2026.",
+      "sources": [
+        {
+          "nom": "Unédic — Paramètres utiles",
+          "url": "https://www.unedic.org/publications/parametres-utiles",
+          "type": "html-pdf",
+          "pdf_link_regex": "href=\"([^\"]*parametres_utiles[^\"]*\\.pdf)\"",
+          "base": "https://www.unedic.org",
+          "patterns": [
+            "Allocation journali[èe]re minimale[^0-9€]{0,80}([0-9\\s.,]+)\\s*€"
+          ]
+        },
+        {
+          "nom": "France Travail — Le GUIDE Intermittent",
+          "url": "https://cultureetspectacle.francetravail.fr/je-decouvrir/artiste-ou-technicien",
+          "type": "html",
+          "patterns": [
+            "allocation journali[èe]re minimale[^0-9€]{0,60}([0-9\\s.,]+)\\s*€"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plancher_a8",
+      "cle": "plancher_a8",
+      "libelle": "Plancher de l'AJ — annexe 8",
+      "indice": "Plancher commun aux deux annexes : 38 € en annexe 8, 44 € en annexe 10.",
+      "sources": [
+        {
+          "nom": "Unédic — Paramètres utiles",
+          "url": "https://www.unedic.org/publications/parametres-utiles",
+          "type": "html-pdf",
+          "pdf_link_regex": "href=\"([^\"]*parametres_utiles[^\"]*\\.pdf)\"",
+          "base": "https://www.unedic.org",
+          "patterns": [
+            "Allocation plancher[^0-9€]{0,60}([0-9][0-9\\s]*)\\s*€"
+          ]
+        },
+        {
+          "nom": "France Travail — Le GUIDE Intermittent",
+          "url": "https://cultureetspectacle.francetravail.fr/je-decouvre/artiste-ou-technicien",
+          "type": "html",
+          "patterns": [
+            "ne peut pas [êe]tre inf[ée]rieure [àa][^0-9€]{0,40}([0-9][0-9\\s]*)\\s*€"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plancher_a10",
+      "cle": "plancher_a10",
+      "libelle": "Plancher de l'AJ — annexe 10",
+      "indice": "Plancher commun aux deux annexes : 38 € en annexe 8, 44 € en annexe 10.",
+      "sources": [
+        {
+          "nom": "Unédic — Paramètres utiles",
+          "url": "https://www.unedic.org/publications/parametres-utiles",
+          "type": "html-pdf",
+          "pdf_link_regex": "href=\"([^\"]*parametres_utiles[^\"]*\\.pdf)\"",
+          "base": "https://www.unedic.org",
+          "patterns": [
+            "([0-9][0-9\\s]*)\\s*€\\s*annexe X"
+          ]
+        },
+        {
+          "nom": "France Travail — Le GUIDE Intermittent",
+          "url": "https://cultureetspectacle.francetravail.fr/je-decouvre/artiste-ou-technicien",
+          "type": "html",
+          "patterns": [
+            "([0-9][0-9\\s]*)\\s*€ pour l'annexe 10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aj_max",
+      "cle": "aj_max",
+      "libelle": "Allocation journalière maximale (annexes 8 et 10)",
+      "indice": "Plafond théorique : 34,4 % d'un 365e du plafond annuel des contributions d'assurance chômage. Le guide France Travail peut afficher une valeur antérieure : c'est le document Unédic « Paramètres utiles » qui fait foi.",
+      "sources": [
+        {
+          "nom": "Unédic — Paramètres utiles",
+          "url": "https://www.unedic.org/publications/parametres-utiles",
+          "type": "html-pdf",
+          "pdf_link_regex": "href=\"([^\"]*parametres_utiles[^\"]*\\.pdf)\"",
+          "base": "https://www.unedic.org",
+          "patterns": [
+            "ARE Annexes VIII et X[^0-9€]{0,120}([0-9\\s.,]+)\\s*€"
+          ]
+        }
+      ]
+    }
+  ]
+}
