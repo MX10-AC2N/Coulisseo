@@ -97,13 +97,22 @@ export function echeances(p: ParamsEcheances): Echeance[] {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-const ics = (t: string) => t.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+/**
+ * Échappement des valeurs textuelles iCalendar.
+ *
+ * Dans un fichier .ics, le point-virgule, la virgule, l'antislash et le
+ * retour à la ligne sont des caractères de contrôle : ils doivent être
+ * precedés d'un antislash. Attention : en JavaScript, `'\;'` vaut `';'`
+ * (la sequence d'echappement est ignoree) — il faut ecrire `'\\;'`.
+ */
+const ics = (t: string) =>
+  t.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 const d8 = (iso: string) => iso.replace(/-/g, '');
 
 /** Calendrier .ics (événements sur la journée, rappel la veille). */
 export function versICS(liste: Echeance[], maintenant = new Date()): string {
   const stamp = maintenant.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const lignes = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Simulateur Intermittence//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const lignes = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coulisseo//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const e of liste) {
     lignes.push(
       'BEGIN:VEVENT',
