@@ -19,7 +19,9 @@
 **Le tableau de bord de l'intermittent du spectacle.** Suivi du droit, anticipation du réexamen,
 module fiscal complet et dossier imprimable — annexes 8 et 10.
 
-Démo : **https://mx10-ac2n.github.io/Coulisseo/** · Code : **https://github.com/MX10-AC2N/Coulisseo**
+Démo : **https://mx10-ac2n.github.io/Coulisseo/**
+
+Code : **https://github.com/MX10-AC2N/Coulisseo**
 
 Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueur.
 
