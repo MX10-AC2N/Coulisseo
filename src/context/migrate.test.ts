@@ -68,7 +68,19 @@ describe('données d’exemple', () => {
   });
 
   it('neutralise un fichier piégé : dates invalides, textes géants, listes énormes, __proto__', () => {
+    // `__proto__` est une propriété propre qu'il faut créer explicitement :
+    // écrit comme littéral dans un objet, il modifierait le prototype au lieu d'être
+    // sérialisé, et JSON.stringify l'ignorerait.
+    const piege: Record<string, unknown> = {};
+    Object.defineProperty(piege, '__proto__', {
+      value: { pollue: true },
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+
     const fichier = JSON.stringify({
+      ...piege,
       dateIndem: 'pas une date',
       dateFinContrat: '2025-02-30',
       dateFinPRA: '31/12/2025',
@@ -77,7 +89,8 @@ describe('données d’exemple', () => {
         ...Array.from({ length: 6000 }, () => ({ date: '2025-01-01', nombre: 1, brut: 1 })),
       ],
       historique: [{ dateDebut: 'n/a', ajBrute: 50 }, { dateDebut: '2024-03-02', ajBrute: 60 }],
-    }).replace('{', '{"__proto__":{"pollue":true},');
+    });
+    expect(fichier).toContain('"__proto__"');
     const m = migrate(JSON.parse(fichier));
     expect(m.dateIndem).toBe('');
     expect(m.dateFinContrat).toBe('');
