@@ -15,11 +15,15 @@ import EcheancesPage from './pages/EcheancesPage';
 import ReexamenPage from './pages/ReexamenPage';
 import FiscalitePage from './pages/FiscalitePage';
 import DossierPage from './pages/DossierPage';
+import ActionsPage from './pages/ActionsPage';
 
 import Navigation from './components/Navigation';
 import ImportExportBar from './components/ImportExportBar';
 import { Badge, eur, nb } from './components/ui';
 import { Marque } from './components/Logo';
+import { CommandPalette } from './components/CommandPalette';
+import { NotificationManager } from './components/NotificationManager';
+import { BoutonRecherche } from './components/BoutonRecherche';
 import { SEUIL_HEURES, formatDateFR, parseDate, toISODate } from './lib/calculs';
 
 /** Nombre de jours entre aujourd'hui et une date (positif = à venir). */
@@ -99,6 +103,7 @@ function Shell() {
         <div className="px-2">
           <Marque />
         </div>
+        <BoutonRecherche className="w-full justify-center" />
         <Navigation />
         <div className="mt-auto space-y-3">
           <Resume />
@@ -112,9 +117,12 @@ function Shell() {
 
       {/* En-tête (mobile / tablette) */}
       <header className="sticky top-0 z-20 border-b border-line-soft bg-brand-950/80 px-4 pb-2 pt-3 backdrop-blur-2xl lg:hidden">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <Marque compact />
-          <ImportExportBar compact />
+          <div className="flex items-center gap-2">
+            <BoutonRecherche compact />
+            <ImportExportBar compact />
+          </div>
         </div>
         <Navigation variant="top" />
       </header>
@@ -126,6 +134,7 @@ function Shell() {
           </div>
           <Routes>
             <Route path="/" element={<TableauDeBordPage />} />
+            <Route path="/actions" element={<ActionsPage />} />
             <Route path="/reexamen" element={<ReexamenPage />} />
             <Route path="/mon-aj" element={<MonAJPage />} />
             <Route path="/contrats" element={<ContratsPage />} />
@@ -165,6 +174,9 @@ function App() {
     <IntermittenceProvider>
       <Router basename={basename}>
         <Shell />
+        {/* Recherche globale (⌘K) et rappels navigateur */}
+        <CommandPalette />
+        <NotificationManager />
       </Router>
     </IntermittenceProvider>
   );
