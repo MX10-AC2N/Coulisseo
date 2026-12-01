@@ -35,6 +35,23 @@ L'application compare alors :
 Le scénario est **virtuel** : il n'entre dans aucun autre calcul, il ne modifie ni vos contrats
 ni vos données enregistrées.
 
+### Le comparateur de scénarios
+
+La page **Comparateur** (`src/lib/comparaison.ts`, 7 tests) reprend la même mécanique pour
+comparer **deux contrats envisagés** entre eux, et non pas face à la situation réelle.
+
+Quatre colonnes : **Aujourd'hui**, **A**, **B**, **A + B**. Toutes affichent l'AJ du *prochain*
+droit, celui qui s'ouvre au réexamen — et non l'AJ du droit en cours.
+
+Les écarts sont **rebasculés sur la colonne de référence** : le moteur (`evaluerScenario`) mesure
+l'écart par rapport à l'AJ actuelle, qui n'est pas comparable à ce qu'affiche le tableau. Après
+rebasage, « Aujourd'hui » vaut 0 € par construction et chaque hypothèse se lit comme un apport
+par rapport à ne rien signer.
+
+Une hypothèse sans volume (ni heures, ni brut) ne donne pas lieu à une colonne.
+
+Courbe : l'AJ mois par mois sur 18 mois pour chaque colonne, via `projectionSecurite`.
+
 ## 3. Optimiser la date de fin
 
 La fin de votre dernier contrat spectacle fixe la période de référence du droit suivant : selon la

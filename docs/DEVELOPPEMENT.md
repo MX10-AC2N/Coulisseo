@@ -25,7 +25,7 @@ npm run dev       # http://localhost:3000
 |---|---|
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | les 111 tests (vitest) |
+| `npm test` | les 143 tests (vitest) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
 | `npm run deploy` | publication sur GitHub Pages |
@@ -41,11 +41,14 @@ src/
 │   ├── fiscal.ts         barèmes fiscaux, revenus imposables
 │   ├── dossier.ts        identité du demandeur (hors calcul)
 │   ├── actions.ts        liste d'actions : sources automatiques, tri, échéances
+│   ├── comparaison.ts    comparateur de scénarios (A / B / A+B)
+│   ├── importActivite.ts lecture d'une période d'activité collée
 │   └── retraite.ts       trimestres de retraite
-├── pages/        un écran par route
-├── components/   design system (ui.tsx), navigation, marque, palette ⌘K, rappels
+├── pages/        un écran par route (chargées à la demande)
+├── components/   design system (ui.tsx), navigation, marque, palette ⌘K, rappels,
+│                 installation PWA, bandeau de mise à jour
 ├── hooks/        useSimulation, useSituation (recommandations + actions générées)
-├── context/      état global et format de sauvegarde (v3, migration v1/v2)
+├── context/      état global et format de sauvegarde (v4, migration v1/v2/v3)
 └── lib/*.test.ts les tests, à côté du code qu'ils couvrent
 ```
 

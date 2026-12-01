@@ -1,13 +1,13 @@
 # Mode d'emploi
 
-Coulisseo est un tableau de bord en six écrans. Tout se saisit dans le navigateur, rien n'est
-envoyé nulle part.
+Coulisseo est un tableau de bord. Tout se saisit dans le navigateur, rien n'est envoyé nulle part.
 
 | Écran | Ce qu'il sert |
 |---|---|
 | **Tableau de bord** | Où j'en suis : droit ouvert, jours restants, AJ, 507 h, revenus, échéances |
 | **Actions** | Ma liste de tâches : à faire, traitées, rappels |
 | **Réexamen** | Ce qui va se passer : quand mon droit ne sera plus garanti, et que signer pour l'éviter |
+| **Comparateur** | Deux contrats envisagés, comparés côte à côte — et leur cumul |
 | **Contrats** | La saisie : mes contrats de spectacle, mes heures, mes salaires |
 | **Mon droit** | Le détail de l'AJ : A + B + C, franchises, retenues sociales |
 | **Suivi mensuel** | Le mois par mois : jours travaillés, ARE versée, franchise imputée |
@@ -39,6 +39,19 @@ Le revenu d'une activité hors spectacle réduit l'ARE du mois mais ne compte pa
 Au premier lancement, un jeu de données fictif est chargé pour que l'application soit tout de
 suite lisible. **Réinitialiser** (barre latérale ou barre du haut) vide tout : à faire avant de
 saisir vos propres données.
+
+### Coller une période d'activité
+
+Pour éviter de ressaisir contrat par contrat, la page **Contrats** propose de **coller une période
+d'activité** : un relevé de périodes d'activité, une attestation employeur, un récapitulatif de paie.
+
+Le texte est analysé **dans le navigateur** : chaque ligne reconnue est proposée dans un tableau
+(date, employeur, type, volume, brut). Vous cochez ce que vous retenez, puis **Ajouter à mes
+contrats**. Les lignes non comprises sont listées à part, et une ligne ambiguë est marquée
+« à relire ».
+
+L'analyse est volontairement prudente : elle ne devine pas. Une ligne ambiguë est signalée plutôt
+que devinée, et rien n'est ajouté sans votre validation.
 
 ### Exporter et réimporter
 
@@ -73,6 +86,24 @@ La page **Réexamen** fait trois choses : projeter, comparer, recommander.
 
 Détail : [ANTICIPATION.md](ANTICIPATION.md).
 
+### Le comparateur de scénarios
+
+La page **Comparateur** répond à une question que le réexamen ne pose pas de la même façon :
+« si je signais celui-ci plutôt que celui-là, qu'est-ce que ça change ? »
+
+- Vous décrivez deux contrats envisagés, **A** et **B** (dates, employeur, volume, brut).
+- Le tableau affiche quatre colonnes : **Aujourd'hui**, **A**, **B**, et **A + B**.
+- Chaque colonne donne l'AJ du **prochain** droit, l'écart par jour, le gain sur 12 mois, l'état des
+  507 h, la date d'anniversaire et la date d'examen.
+- La courbe montre l'AJ mois par mois sur 18 mois pour chaque colonne.
+
+Les écarts sont mesurés **par rapport à la colonne « Aujourd'hui »** : 0 € pour elle, et pour les
+autres l'apport exact du contrat. Le gain suppose un AJ constant pendant un an — c'est une
+estimation, pas une garantie.
+
+Rien n'est enregistré : le comparateur travaille sur une copie de vos contrats, et rien ne part
+dans votre sauvegarde tant que vous ne l'avez pas saisi.
+
 ---
 
 ## 4. Déclarer ses revenus
@@ -102,3 +133,18 @@ modèle de simulation : elle n'entre dans aucun calcul et ne part jamais dans un
 - Elle ne dépose rien à votre place : ni la déclaration de revenus, ni le dossier France Travail.
 - Elle n'envoie rien : pas de compte, pas de synchronisation, pas de cookie.
 - Elle ne remplace pas votre notification de France Travail : les montants sont indicatifs.
+
+---
+
+## Installer l'application
+
+Coulisseo est une application web installable (PWA). Depuis la barre latérale, **Installer
+l'application** ajoute Coulisseo à votre écran d'accueil : elle s'ouvre ensuite comme un logiciel,
+hors connexion, et sans barre de navigateur.
+
+Sur iPhone et iPad, le bouton explique la marche à suivre (bouton *Partager* → *Sur l'écran
+d'accueil*) : Safari n'expose pas l'invite d'installation automatique.
+
+Les notifications de l'application (rappels J-15 et J-1 sur vos échéances) ne fonctionnent que
+**tant que l'onglet est ouvert**. Pour un rappel qui fonctionne application fermée, exportez le
+calendrier `.ics` depuis la page **Échéances** : il sera alors géré par votre agenda.
