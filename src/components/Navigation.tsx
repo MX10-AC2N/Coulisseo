@@ -14,6 +14,7 @@ import {
   Receipt,
   Printer,
   ListChecks,
+  GitCompareArrows,
 } from 'lucide-react';
 
 export interface PageNav {
@@ -32,6 +33,7 @@ export const NAV_GROUPES: { titre: string; pages: PageNav[] }[] = [
       { to: '/', label: 'Tableau de bord', icon: Home },
       { to: '/actions', label: 'Actions', icon: ListChecks },
       { to: '/reexamen', label: 'Réexamen', icon: Scale, badge: 'Anticipation' },
+      { to: '/comparateur', label: 'Comparateur', icon: GitCompareArrows },
     ],
   },
   {
