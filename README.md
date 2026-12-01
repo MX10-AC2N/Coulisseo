@@ -19,9 +19,7 @@
 **Le tableau de bord de l'intermittent du spectacle.** Suivi du droit, anticipation du réexamen,
 module fiscal complet et dossier imprimable — annexes 8 et 10.
 
-Démo : **https://mx10-ac2n.github.io/Coulisseo/**
-
-Code : **https://github.com/MX10-AC2N/Coulisseo**
+Démo : **https://mx10-ac2n.github.io/Coulisseo/** · Code : **https://github.com/MX10-AC2N/Coulisseo**
 
 Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueur.
 
@@ -32,6 +30,7 @@ Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueu
 | | |
 |---|---|
 | **Tableau de bord** | État du droit, jours restants, allocation journalière, heures des 507 h, revenus nets mois par mois, prochaines échéances. |
+| **Actions** | La liste à faire : ce que le calcul signale, ce que vous ajoutez, ce que vous avez traité. Elle survit à la fermeture de l'application. |
 | **Réexamen** | Projecte sur 24 mois le moment où le seuil des 507 h ne serait plus atteint, et chiffre le contrat qu'il vous faudrait pour le préserver. |
 | **Fiscalité** | Frais réels ou abattement, montants ARE à reporter, CESU et vigilance, calendrier des échéances — avec les cases de la déclaration. |
 | **Dossier** | Votre situation mise en page comme une feuille A4, prête à imprimer ou à exporter en PDF. |
@@ -61,6 +60,10 @@ officielles et ouvre une issue dès qu'une valeur change.
 2. **Suivez votre droit** (page *Tableau de bord*) : l'AJ, les 507 h, la date d'examen.
 3. **Anticipez** (page *Réexamen*) : la projection vous dit à partir de quand votre droit ne serait
    plus garanti, et ce qu'il faudrait signer pour le préserver.
+
+Au quotidien : la page **Actions** garde votre liste de tâches, et **⌘K** (ou `Ctrl+K`) ouvre une
+recherche qui répond à vos questions — « combien je touche », « quand mon droit expire », « que dois-je
+déclarer ».
 
 ## Documentation
 
