@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
 import type { Annexe, Contrat, TypeContrat } from '../lib/calculs';
+import { defaultNotifications, reconcilier, TYPES_ACTION, type ActionItem, type NotificationsData } from '../lib/actions';
 
 const TYPES: TypeContrat[] = ['Cachet', 'Heures', 'Enseignement', 'RegimeGeneral', 'NonSalarie', 'Arret', 'Formation'];
 
@@ -41,7 +42,7 @@ export interface FiscaliteData {
 }
 
 export interface IntermittenceData {
-  version: 3;
+  version: 4;
   annexe: Annexe;
   /** Fin du contrat ayant ouvert le droit en cours (sert de défaut au début du droit). */
   dateFinContrat: string;
@@ -83,6 +84,9 @@ export interface IntermittenceData {
   };
   /** Fiscalité : options de déduction, frais réels, données à déclarer. */
   fiscal: FiscaliteData;
+  /** v4 : actions à faire (todo persistante) et réglages de rappel. */
+  actions: ActionItem[];
+  notifications: NotificationsData;
 }
 
 interface IntermittenceContextProps {
@@ -102,6 +106,14 @@ interface IntermittenceContextProps {
   removeDroit: (id: string) => void;
   exportData: () => void;
   importData: (jsonData: string) => void;
+  /** Actions à faire (v4). */
+  addAction: (a: Partial<ActionItem>) => void;
+  updateAction: (id: string, patch: Partial<ActionItem>) => void;
+  removeAction: (id: string) => void;
+  toggleAction: (id: string) => void;
+  /** Fusionne les actions générées par le moteur avec celles de l'utilisateur. */
+  syncActions: (generees: ActionItem[]) => void;
+  setNotifications: (patch: Partial<NotificationsData>) => void;
 }
 
 /** Clé de stockage inchangée depuis la v2 : migrate() convertit les anciens formats. */
@@ -131,7 +143,7 @@ export const defaultFiscal: FiscaliteData = {
 };
 
 export const defaultData: IntermittenceData = {
-  version: 3,
+  version: 4,
   annexe: 'A8',
   dateFinContrat: '',
   dateFinPRA: '',
@@ -152,6 +164,8 @@ export const defaultData: IntermittenceData = {
   historique: [],
   profil: { ancienneteAns: 0, cinqAnsSur10: false, afdDeja: 0, congeDebut: '', congeType: 'maternite-1-2' },
   fiscal: defaultFiscal,
+  actions: [],
+  notifications: defaultNotifications,
 };
 
 /** Date à laquelle le jeu d'exemple a été écrit : on le décale d'autant de mois pour qu'il reste actuel. */
@@ -302,8 +316,26 @@ export function migrate(raw: unknown): IntermittenceData {
 
   const franchisesSaisies = !!(str(r.franchiseConges) || str(r.franchiseSalaires));
 
+  const actionsRaw = Array.isArray(r.actions) ? r.actions : [];
+  const actions: ActionItem[] = actionsRaw
+    .filter((a): a is Record<string, unknown> => !!a && typeof a === 'object')
+    .slice(0, 200)
+    .map((a, i) => ({
+      id: str(a.id) || `a:importe:${i}`,
+      titre: str(a.titre).slice(0, 200) || 'Action',
+      detail: str(a.detail).slice(0, 500) || undefined,
+      date: date(a.date) || undefined,
+      type: TYPES_ACTION.some((t) => t.id === a.type) ? (a.type as ActionItem['type']) : 'autre',
+      fait: !!a.fait,
+      faitLe: date(a.faitLe) || undefined,
+      creeLe: date(a.creeLe) || date(r.dateIndem) || '',
+      source: str(a.source) || undefined,
+    }));
+
+  const notifRaw = (r.notifications && typeof r.notifications === 'object' ? r.notifications : {}) as Record<string, unknown>;
+
   return {
-    version: 3,
+    version: 4,
     annexe,
     dateFinContrat: date(r.dateFinContrat),
     dateFinPRA: date(r.dateFinPRA),
@@ -334,6 +366,12 @@ export function migrate(raw: unknown): IntermittenceData {
       };
     })(),
     fiscal,
+    actions,
+    notifications: {
+      active: notifRaw.active === true,
+      heure: /^\d{1,2}:\d{2}$/.test(str(notifRaw.heure)) ? str(notifRaw.heure) : defaultNotifications.heure,
+      joursAvant: Math.min(90, Math.max(1, Math.floor(num(notifRaw.joursAvant, defaultNotifications.joursAvant)))),
+    },
   };
 }
 
@@ -432,7 +470,63 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
     }
   };
 
-  const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, importData };
+  // --- v4 : actions à faire ---
+  const addAction: IntermittenceContextProps['addAction'] = (a = {}) => {
+    setData((prev) => ({
+      ...prev,
+      actions: [
+        ...prev.actions,
+        {
+          id: newId(),
+          titre: a.titre ?? 'Nouvelle action',
+          detail: a.detail,
+          date: a.date,
+          type: a.type ?? 'autre',
+          fait: a.fait ?? false,
+          faitLe: a.faitLe,
+          creeLe: new Date().toISOString().slice(0, 10),
+          source: a.source,
+        },
+      ],
+    }));
+  };
+
+  const updateAction: IntermittenceContextProps['updateAction'] = (id, patch) => {
+    setData((prev) => ({
+      ...prev,
+      actions: prev.actions.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+    }));
+  };
+
+  const removeAction: IntermittenceContextProps['removeAction'] = (id) => {
+    setData((prev) => ({ ...prev, actions: prev.actions.filter((a) => a.id !== id) }));
+  };
+
+  const toggleAction: IntermittenceContextProps['toggleAction'] = (id) => {
+    setData((prev) => ({
+      ...prev,
+      actions: prev.actions.map((a) =>
+        a.id === id
+          ? { ...a, fait: !a.fait, faitLe: !a.fait ? new Date().toISOString().slice(0, 10) : undefined }
+          : a
+      ),
+    }));
+  };
+
+  const syncActions: IntermittenceContextProps['syncActions'] = (generees) => {
+    setData((prev) => {
+      const fusion = reconcilier(prev.actions, generees);
+      // Idempotent : si rien ne change, on garde l'objet précédent (évite la boucle de rendu).
+      if (JSON.stringify(fusion) === JSON.stringify(prev.actions)) return prev;
+      return { ...prev, actions: fusion };
+    });
+  };
+
+  const setNotifications: IntermittenceContextProps['setNotifications'] = (patch) => {
+    setData((prev) => ({ ...prev, notifications: { ...prev.notifications, ...patch } }));
+  };
+
+  const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, importData, addAction, updateAction, removeAction, toggleAction, syncActions, setNotifications };
 
   return <IntermittenceContext.Provider value={value}>{children}</IntermittenceContext.Provider>;
 };

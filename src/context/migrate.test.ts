@@ -22,7 +22,7 @@ describe('migrate (import JSON)', () => {
       ],
     };
     const d = migrate(v1);
-    expect(d.version).toBe(3);
+    expect(d.version).toBe(4);
     expect(d.annexe).toBe('A10');
     expect(d.ajBruteNotifiee).toBe('65.5');
     expect(d.franchisesAuto).toBe(false);
@@ -35,6 +35,50 @@ describe('migrate (import JSON)', () => {
     expect(d.fiscal.tauxImposition).toBe('11');
     expect(d.fiscal.regimeArtiste).toBe('10');
     expect(d.fiscal.fraisReels.vestimentaire).toBe('');
+    // un export antérieur à la v4 ne contient pas d'actions ni de réglages de rappel
+    expect(d.actions).toEqual([]);
+    expect(d.notifications.active).toBe(false);
+    expect(d.notifications.joursAvant).toBe(15);
+  });
+
+  it('conserve les actions et les rappels d’un export v4', () => {
+    const v4 = {
+      version: 4,
+      annexe: 'A8',
+      dateIndem: '2026-05-15',
+      contrats: [],
+      actions: [
+        { id: 'a:reco:seuil', titre: 'Signer 12 h', type: 'reconstitution', date: '2027-06-30', fait: false, creeLe: '2026-11-29', source: 'reco:seuil' },
+        { id: 'a:m', titre: 'Appeler leecas', type: 'autre', fait: true, faitLe: '2026-11-28', creeLe: '2026-11-20' },
+      ],
+      notifications: { active: true, heure: '08:30', joursAvant: 7 },
+    };
+    const d = migrate(v4);
+    expect(d.version).toBe(4);
+    expect(d.actions).toHaveLength(2);
+    expect(d.actions[0].source).toBe('reco:seuil');
+    expect(d.actions[0].date).toBe('2027-06-30');
+    expect(d.actions[1].fait).toBe(true);
+    expect(d.actions[1].faitLe).toBe('2026-11-28');
+    expect(d.notifications).toEqual({ active: true, heure: '08:30', joursAvant: 7 });
+  });
+
+  it('assainit des actions invalides', () => {
+    const d = migrate({
+      version: 4,
+      actions: [
+        { titre: 'A', type: 'inconnu', date: 'pas une date' },
+        'pas un objet',
+        null,
+      ],
+      notifications: { active: 'oui', heure: '25h00', joursAvant: 9999 },
+    });
+    expect(d.actions).toHaveLength(1);
+    expect(d.actions[0].type).toBe('autre');
+    expect(d.actions[0].date).toBeUndefined();
+    expect(d.notifications.active).toBe(false);
+    expect(d.notifications.heure).toBe('09:00');
+    expect(d.notifications.joursAvant).toBe(90);
   });
 
   it('assainit les valeurs invalides', () => {
