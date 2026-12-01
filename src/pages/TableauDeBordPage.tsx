@@ -5,6 +5,7 @@ import { useSimulation } from '../hooks/useSimulation';
 import {
   ArrowRight,
   CalendarClock,
+  ListChecks,
   Check,
   AlertCircle,
   Clock,
@@ -23,6 +24,7 @@ import {
   type TypeContrat,
 } from '../lib/calculs';
 import { echeances } from '../lib/echeances';
+import { actionsEnAttente, joursAvant, libelleEcheance } from '../lib/actions';
 import { recommandations } from '../lib/reexamen';
 
 const joursEntre = (a: string, b: string): number =>
@@ -104,6 +106,7 @@ const TableauDeBordPage: React.FC = () => {
   const { data } = useIntermittence();
   const sim = useSimulation();
   const aff = sim.affiliation;
+  const aujourdHui = toISODate(new Date());
 
   const reste = joursEntre(toISODate(new Date()), sim.dateAnniversaire);
 
@@ -282,6 +285,39 @@ const TableauDeBordPage: React.FC = () => {
         </div>
 
         <div className="space-y-6">
+          {/* ------------------------------------------------ À faire */}
+          <Card
+            title="À faire"
+            icon={<ListChecks className="h-4 w-4" />}
+            action={
+              <Link to="/actions" className="inline-flex items-center gap-1 text-xs font-semibold text-lime-300 hover:underline">
+                ma liste
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          >
+            {actionsEnAttente(data.actions).length === 0 ? (
+              <p className="text-sm text-ink-muted">
+                Rien à faire pour l'instant : vos échéances sont à jour.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {actionsEnAttente(data.actions).slice(0, 4).map((a) => {
+                  const j = joursAvant(a, aujourdHui);
+                  return (
+                    <li key={a.id} className="flex items-start gap-2.5 text-sm">
+                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-lime-300" />
+                      <span className="min-w-0 flex-1 text-ink-muted">{a.titre}</span>
+                      <span className={`flex-shrink-0 text-xs ${j !== null && j < 0 ? 'text-red-300' : 'text-ink-faint'}`}>
+                        {libelleEcheance(a, aujourdHui)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+
           {/* ------------------------------------------------- Vigilance */}
           <Card
             title="Points de vigilance"
