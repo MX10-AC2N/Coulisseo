@@ -5,6 +5,7 @@ import { Plus, Trash2, AlertTriangle, Info } from 'lucide-react';
 import { Card, Kpi, Notice, Badge, PageHeader, Aide, eur, nb } from '../components/ui';
 import { TYPES, GROUPES } from '../lib/typesContrat';
 import ExamenAnniversaire from '../components/ExamenAnniversaire';
+import ImportActiviteCard from '../components/ImportActiviteCard';
 import {
   heuresContrat,
   estSpectacle,
@@ -259,6 +260,8 @@ const ContratsPage: React.FC = () => {
           </button>
         </div>
       </Card>
+
+      <ImportActiviteCard />
 
       <Card title="Quel type choisir ?" icon={<Info className="h-4 w-4" />}>
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
