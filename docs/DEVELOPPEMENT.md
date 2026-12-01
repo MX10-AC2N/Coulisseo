@@ -40,9 +40,11 @@ src/
 │   ├── reexamen.ts       projection, scénarios, recommandations
 │   ├── fiscal.ts         barèmes fiscaux, revenus imposables
 │   ├── dossier.ts        identité du demandeur (hors calcul)
+│   ├── actions.ts        liste d'actions : sources automatiques, tri, échéances
 │   └── retraite.ts       trimestres de retraite
 ├── pages/        un écran par route
-├── components/   design system (ui.tsx), navigation, marque
+├── components/   design system (ui.tsx), navigation, marque, palette ⌘K, rappels
+├── hooks/        useSimulation, useSituation (recommandations + actions générées)
 ├── context/      état global et format de sauvegarde (v3, migration v1/v2)
 └── lib/*.test.ts les tests, à côté du code qu'ils couvrent
 ```
@@ -67,8 +69,14 @@ npx vitest run src/lib/fiscal.test.ts   # un fichier
 ```
 
 Les tests couvrent le moteur de l'original (48 tests sur les exemples chiffrés du guide), le module
-d'anticipation (11), le module fiscal (21), les droits et la retraite, et la migration du format de
-sauvegarde.
+d'anticipation (11), le module fiscal (21), la liste d'actions (12), les droits et la retraite, et la
+migration du format de sauvegarde (v1 → v4).
+
+### Format de sauvegarde
+
+La version 4 ajoute le bloc `actions` (la liste à faire) et `notifications` (réglages de rappel).
+`migrate()` convertit les exports v1, v2 et v3 sans perte : la clé de stockage local n'a pas changé,
+les données existantes sont converties au chargement.
 
 ## Ajouter une source au contrôle des barèmes
 

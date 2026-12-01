@@ -6,6 +6,7 @@ envoyé nulle part.
 | Écran | Ce qu'il sert |
 |---|---|
 | **Tableau de bord** | Où j'en suis : droit ouvert, jours restants, AJ, 507 h, revenus, échéances |
+| **Actions** | Ma liste de tâches : à faire, traitées, rappels |
 | **Réexamen** | Ce qui va se passer : quand mon droit ne sera plus garanti, et que signer pour l'éviter |
 | **Contrats** | La saisie : mes contrats de spectacle, mes heures, mes salaires |
 | **Mon droit** | Le détail de l'AJ : A + B + C, franchises, retenues sociales |
