@@ -95,6 +95,8 @@ interface IntermittenceContextProps {
   updateField: <K extends keyof IntermittenceData>(field: K, value: IntermittenceData[K]) => void;
   updateContrat: <K extends keyof Contrat>(id: string, field: K, value: Contrat[K]) => void;
   addContrat: () => void;
+  /** Ajout de plusieurs contrats d'un coup (import d'une période d'activité). */
+  addContrats: (liste: Partial<Contrat>[]) => void;
   removeContrat: (id: string) => void;
   resetData: () => void;
   /** Vide l'exemple sans confirmation (bandeau d'accueil). */
@@ -421,6 +423,24 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
     }));
   };
 
+  const addContrats: IntermittenceContextProps['addContrats'] = (liste) => {
+    setData((prev) => ({
+      ...prev,
+      contrats: [
+        ...prev.contrats,
+        ...liste.map((c) => ({
+          id: newId(),
+          date: c.date ?? new Date().toISOString().slice(0, 10),
+          dateFin: c.dateFin,
+          employeur: c.employeur ?? '',
+          type: c.type ?? 'Heures',
+          nombre: c.nombre ?? 0,
+          brut: c.brut ?? 0,
+        })),
+      ],
+    }));
+  };
+
   const removeContrat = (id: string) => {
     setData((prev) => ({ ...prev, contrats: prev.contrats.filter((c) => c.id !== id) }));
   };
@@ -526,7 +546,7 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
     setData((prev) => ({ ...prev, notifications: { ...prev.notifications, ...patch } }));
   };
 
-  const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, importData, addAction, updateAction, removeAction, toggleAction, syncActions, setNotifications };
+  const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, importData, addContrats, addAction, updateAction, removeAction, toggleAction, syncActions, setNotifications };
 
   return <IntermittenceContext.Provider value={value}>{children}</IntermittenceContext.Provider>;
 };
