@@ -1,21 +1,23 @@
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { IntermittenceProvider } from './context/IntermittenceContext';
 import { useSimulation } from './hooks/useSimulation';
 
-import SynthesePage from './pages/SynthesePage';
-import MonAJPage from './pages/MonAJPage';
-import ContratsPage from './pages/ContratsPage';
-import SuiviMensuelPage from './pages/SuiviMensuelPage';
-import TableauDeBordPage from './pages/TableauDeBordPage';
-import ExportExcelPage from './pages/ExportExcelPage';
-import HistoriquePage from './pages/HistoriquePage';
-import MesDroitsPage from './pages/MesDroitsPage';
-import ActualisationPage from './pages/ActualisationPage';
-import EcheancesPage from './pages/EcheancesPage';
-import ReexamenPage from './pages/ReexamenPage';
-import FiscalitePage from './pages/FiscalitePage';
-import DossierPage from './pages/DossierPage';
-import ActionsPage from './pages/ActionsPage';
+const SynthesePage = lazy(() => import('./pages/SynthesePage'));
+const MonAJPage = lazy(() => import('./pages/MonAJPage'));
+const ContratsPage = lazy(() => import('./pages/ContratsPage'));
+const SuiviMensuelPage = lazy(() => import('./pages/SuiviMensuelPage'));
+const TableauDeBordPage = lazy(() => import('./pages/TableauDeBordPage'));
+const ExportExcelPage = lazy(() => import('./pages/ExportExcelPage'));
+const HistoriquePage = lazy(() => import('./pages/HistoriquePage'));
+const MesDroitsPage = lazy(() => import('./pages/MesDroitsPage'));
+const ActualisationPage = lazy(() => import('./pages/ActualisationPage'));
+const EcheancesPage = lazy(() => import('./pages/EcheancesPage'));
+const ReexamenPage = lazy(() => import('./pages/ReexamenPage'));
+const FiscalitePage = lazy(() => import('./pages/FiscalitePage'));
+const DossierPage = lazy(() => import('./pages/DossierPage'));
+const ActionsPage = lazy(() => import('./pages/ActionsPage'));
+const ComparateurPage = lazy(() => import('./pages/ComparateurPage'));
 
 import Navigation from './components/Navigation';
 import ImportExportBar from './components/ImportExportBar';
@@ -24,6 +26,8 @@ import { Marque } from './components/Logo';
 import { CommandPalette } from './components/CommandPalette';
 import { NotificationManager } from './components/NotificationManager';
 import { BoutonRecherche } from './components/BoutonRecherche';
+import BandeauMiseAJour from './components/BandeauMiseAJour';
+import BoutonInstaller from './components/BoutonInstaller';
 import { SEUIL_HEURES, formatDateFR, parseDate, toISODate } from './lib/calculs';
 
 /** Nombre de jours entre aujourd'hui et une date (positif = à venir). */
@@ -95,9 +99,26 @@ function Etat() {
   );
 }
 
+/** Squelette affiché pendant le chargement d'un écran (chargement paresseux). */
+const Chargement: React.FC = () => (
+  <div className="space-y-4" role="status" aria-live="polite">
+    <div className="h-8 w-56 animate-pulse rounded-lg bg-surface-strong" />
+    <div className="h-24 animate-pulse rounded-4xl bg-surface-soft" />
+    <div className="h-64 animate-pulse rounded-4xl bg-surface-soft" />
+    <span className="sr-only">Chargement de la page…</span>
+  </div>
+);
+
 function Shell() {
   return (
     <div className="min-h-screen lg:flex">
+      {/* Lien d'évitement : premier élément focusable, pour les lecteurs d'écran et la navigation au clavier */}
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-lime-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-950"
+      >
+        Aller au contenu principal
+      </a>
       {/* Barre latérale (bureau) */}
       <aside className="hidden w-64 flex-shrink-0 flex-col gap-6 overflow-y-auto border-r border-line-soft bg-brand-950/60 px-4 py-6 backdrop-blur-2xl lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="px-2">
@@ -108,6 +129,7 @@ function Shell() {
         <div className="mt-auto space-y-3">
           <Resume />
           <ImportExportBar />
+          <BoutonInstaller />
           <p className="px-3 text-[11px] text-ink-dim">Mise à jour le {formatDateFR(__DATE_MAJ__)}</p>
           <p className="px-3 text-[11px] leading-snug text-ink-faint">
             Vos données restent dans ce navigateur. Exportez-les pour les garder.
@@ -121,21 +143,24 @@ function Shell() {
           <Marque compact />
           <div className="flex items-center gap-2">
             <BoutonRecherche compact />
+            <BoutonInstaller compact />
             <ImportExportBar compact />
           </div>
         </div>
         <Navigation variant="top" />
       </header>
 
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6 hidden lg:block">
             <Etat />
           </div>
+          <Suspense fallback={<Chargement />}>
           <Routes>
             <Route path="/" element={<TableauDeBordPage />} />
             <Route path="/actions" element={<ActionsPage />} />
             <Route path="/reexamen" element={<ReexamenPage />} />
+            <Route path="/comparateur" element={<ComparateurPage />} />
             <Route path="/mon-aj" element={<MonAJPage />} />
             <Route path="/contrats" element={<ContratsPage />} />
             <Route path="/suivi-mensuel" element={<SuiviMensuelPage />} />
@@ -148,6 +173,7 @@ function Shell() {
             <Route path="/dossier" element={<DossierPage />} />
             <Route path="/export" element={<ExportExcelPage />} />
           </Routes>
+          </Suspense>
           <footer className="mt-12 border-t border-line-soft pt-4 text-xs text-ink-faint">
             Règles du guide « Intermittents du spectacle » de France Travail. Montants indicatifs : seule votre notification fait foi. Mise à jour le{' '}
             {formatDateFR(__DATE_MAJ__)}. Code source :{' '}
@@ -177,6 +203,7 @@ function App() {
         {/* Recherche globale (⌘K) et rappels navigateur */}
         <CommandPalette />
         <NotificationManager />
+        <BandeauMiseAJour />
       </Router>
     </IntermittenceProvider>
   );
