@@ -27,10 +27,17 @@ test.describe('saisie', () => {
     await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
     await expect(lignes).toHaveCount(avant + 1);
 
-    // La nouvelle ligne est modifiable : on renseigne un volume.
-    const volumes = page.locator('input[type="number"]');
-    await volumes.last().fill('120');
-    await expect(page.getByText('120 h').first()).toBeVisible();
+    // La nouvelle ligne est modifiable. On cible la grille : les cartes
+    // (version mobile) portent les mêmes champs, mais sont masquées ici.
+    // Le contrat est mis en « heures » : 120 h de volume donnent 120 h
+    // retenues, là où 120 cachets en donneraient 1 440.
+    const ligne = page.locator('table tbody tr:has(input)').first();
+    await ligne.locator('select').first().selectOption('Heures');
+    // Chaque ligne a deux champs numériques : le volume, puis le brut.
+    const volume = ligne.locator('input[type="number"]').first();
+    await volume.fill('120');
+    await expect(volume).toHaveValue('120');
+    await expect(ligne.getByText('120 h')).toBeVisible();
   });
 
   test('l’import d’une période d’activité ajoute les contrats relus', async ({ page }) => {
@@ -50,7 +57,8 @@ test.describe('saisie', () => {
     await expect(page.getByText(/2 contrats ajoutés/)).toBeVisible();
 
     // Les contrats sont bien dans la liste des contrats.
-    await expect(page.getByText('Théâtre ABC').first()).toBeVisible();
+    await expect(page.locator('table input[value="Théâtre ABC"]')).toHaveCount(1);
+    await expect(page.locator('table input[value="Production XYZ"]')).toHaveCount(1);
   });
 
   test('l’import ne devine pas : une ligne illisible est signalée', async ({ page }) => {
