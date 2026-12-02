@@ -15,9 +15,166 @@ import {
   formatDateFR,
   type TypeContrat,
   type Annexe,
+  type Contrat,
 } from '../lib/calculs';
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+/**
+ * Un contrat en carte : la version mobile de la ligne de tableau.
+ *
+ * La grille compte neuf colonnes et dépasse largement la largeur d'un
+ * téléphone : sur petit écran, les champs sont empilés, chacun avec son
+ * étiquette, pour que rien ne soit hors de portée du doigt.
+ */
+const CarteContrat: React.FC<{
+  c: Contrat;
+  t: (typeof TYPES)[TypeContrat];
+  heures: number;
+  compte: boolean;
+  inPRA: boolean;
+  multiAnnexe: boolean;
+}> = ({ c, t, heures, compte, inPRA, multiAnnexe }) => {
+  const { updateContrat, removeContrat } = useIntermittence();
+  const etiquette = 'block text-[11px] font-medium uppercase tracking-wide text-ink-faint';
+
+  return (
+    <li
+      data-testid="contrat-carte"
+      className={`rounded-2xl border border-line-soft bg-surface-soft p-3 ${compte && !inPRA ? 'opacity-70' : ''}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink">{c.employeur || 'Nouveau contrat'}</p>
+          <p className="mt-0.5 text-xs text-ink-faint">
+            {formatDateFR(c.date)}
+            {c.dateFin ? ` → ${formatDateFR(c.dateFin)}` : ''}
+          </p>
+        </div>
+        <span
+          className={`num inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            !compte ? 'bg-surface-strong text-ink-faint line-through' : inPRA ? 'bg-lime-400/15 text-ink' : 'bg-surface-strong text-ink-muted'
+          }`}
+          title={!compte ? 'Ne compte pas pour les 507 h' : inPRA ? 'Compte pour les 507 h du prochain droit' : 'Hors période de référence'}
+        >
+          {nb(heures, 1)} h
+        </span>
+        <button
+          type="button"
+          onClick={() => removeContrat(c.id)}
+          aria-label={`Supprimer le contrat ${c.employeur || ''}`}
+          className="rounded-full p-1.5 text-ink-faint transition hover:bg-rose-400/12 hover:text-rose-400"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <label className={etiquette}>
+          Du
+          <input
+            type="date"
+            value={c.date}
+            onChange={(e) => updateContrat(c.id, 'date', e.target.value)}
+            className="input-sm mt-1"
+          />
+        </label>
+        <label className={etiquette}>
+          Au
+          <input
+            type="date"
+            value={c.dateFin ?? ''}
+            min={c.date}
+            onChange={(e) => updateContrat(c.id, 'dateFin', e.target.value || undefined)}
+            className="input-sm mt-1"
+          />
+        </label>
+        <label className={`${etiquette} col-span-2`}>
+          Employeur
+          <input
+            type="text"
+            value={c.employeur}
+            onChange={(e) => updateContrat(c.id, 'employeur', e.target.value)}
+            className="input-sm mt-1"
+            placeholder={c.type === 'Arret' ? 'Motif (facultatif)' : c.type === 'Formation' ? 'Organisme' : 'Employeur'}
+          />
+        </label>
+        <label className={etiquette}>
+          Type
+          <select
+            value={c.type}
+            onChange={(e) => updateContrat(c.id, 'type', e.target.value as TypeContrat)}
+            className="input-sm mt-1"
+            title={t.aide}
+          >
+            {GROUPES.map((gr) => (
+              <optgroup key={gr} label={gr}>
+                {(Object.keys(TYPES) as TypeContrat[])
+                  .filter((k) => TYPES[k].groupe === gr)
+                  .map((k) => (
+                    <option key={k} value={k}>
+                      {TYPES[k].court}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {multiAnnexe && (
+          <label className={etiquette}>
+            Annexe
+            {estSpectacle(c) ? (
+              <select
+                value={c.annexe ?? 'A8'}
+                onChange={(e) => updateContrat(c.id, 'annexe', e.target.value as Annexe)}
+                className="input-sm mt-1"
+              >
+                <option value="A8">A8</option>
+                <option value="A10">A10</option>
+              </select>
+            ) : (
+              <span className="mt-1 block text-sm text-ink-faint">—</span>
+            )}
+          </label>
+        )}
+        <label className={etiquette}>
+          {t.aNombre ? `Nombre (${t.unite})` : 'Volume'}
+          {t.aNombre ? (
+            <input
+              type="number"
+              value={c.nombre}
+              min="0"
+              step={c.type === 'Cachet' || c.type === 'Arret' ? 1 : 0.5}
+              onChange={(e) => updateContrat(c.id, 'nombre', Math.max(0, parseFloat(e.target.value) || 0))}
+              className="input-sm mt-1 text-right"
+            />
+          ) : (
+            <span className="mt-1 block text-sm text-ink-faint">calculé</span>
+          )}
+        </label>
+        <label className={etiquette}>
+          Brut (€)
+          {t.aBrut ? (
+            <input
+              type="number"
+              value={c.brut}
+              min="0"
+              step="0.01"
+              onChange={(e) => updateContrat(c.id, 'brut', Math.max(0, parseFloat(e.target.value) || 0))}
+              className="input-sm mt-1 text-right"
+            />
+          ) : (
+            <span className="mt-1 block text-sm text-ink-faint">—</span>
+          )}
+        </label>
+      </div>
+
+      {t.aBrut && heures > 0 && (
+        <p className="num mt-2 text-right text-[11px] text-ink-faint">{nb(c.brut / heures, 1)} €/h</p>
+      )}
+    </li>
+  );
+};
 
 const ContratsPage: React.FC = () => {
   const { data, updateContrat, addContrat, removeContrat } = useIntermittence();
@@ -88,7 +245,8 @@ const ContratsPage: React.FC = () => {
       )}
 
       <Card bodyClassName="px-2 pb-4 pt-2 sm:px-3">
-        <div className="overflow-x-auto">
+        {/* Grille : à partir de lg. En dessous, les contrats sont en cartes. */}
+        <div className="hidden overflow-x-auto lg:block">
           <table className={`w-full text-sm ${data.multiAnnexe ? 'min-w-[900px]' : 'min-w-[820px]'}`}>
             <thead className="whitespace-nowrap text-left text-xs font-medium text-ink-faint">
               <tr>
@@ -253,6 +411,42 @@ const ContratsPage: React.FC = () => {
             })}
           </table>
         </div>
+        {/* Cartes : la version mobile de la grille. */}
+        <ul className="space-y-4 px-1 lg:hidden" data-testid="contrats-cartes">
+          {groupes.map((g) => {
+            const [annee, mois] = g.cle.split('-').map(Number);
+            const activites = g.items.filter((c) => c.type !== 'Arret' && c.type !== 'Formation');
+            const heuresMois = activites.reduce((a, c) => a + heuresContrat(c), 0);
+            const brutMois = activites.reduce((a, c) => a + c.brut, 0);
+            return (
+              <li key={g.cle}>
+                <p className="text-sm font-semibold capitalize text-ink">
+                  {MOIS[mois - 1]} {annee}
+                  <span className="num ml-2 text-xs font-normal text-ink-faint">
+                    {nb(heuresMois, 1)} h · {eur(brutMois, 0)}
+                  </span>
+                </p>
+                <ul className="mt-2 space-y-2">
+                  {g.items.map((c) => {
+                    const t = TYPES[c.type];
+                    const compte = c.type !== 'RegimeGeneral' && c.type !== 'NonSalarie';
+                    return (
+                      <CarteContrat
+                        key={c.id}
+                        c={c}
+                        t={t}
+                        heures={heuresContrat(c)}
+                        compte={compte}
+                        inPRA={compte && dansPRA.has(c.id)}
+                        multiAnnexe={data.multiAnnexe}
+                      />
+                    );
+                  })}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
         {contrats.length === 0 && <p className="p-8 text-center text-sm text-ink-muted">Aucun contrat. Ajoutez votre premier contrat pour commencer.</p>}
         <div className="border-t border-line-soft px-2 pt-3">
           <button onClick={addContrat} className="btn-ghost">
