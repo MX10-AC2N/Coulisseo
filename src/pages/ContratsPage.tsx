@@ -153,6 +153,20 @@ const CarteContrat: React.FC<{
           )}
         </label>
         <label className={etiquette}>
+          Jours (AEM)
+          <input
+            type="number"
+            min={0}
+            value={c.joursTravaille ?? ''}
+            placeholder="—"
+            onChange={(e) =>
+              updateContrat(c.id, 'joursTravaille', e.target.value === '' ? undefined : Math.max(0, parseFloat(e.target.value) || 0))
+            }
+            className="input-sm mt-1 text-right"
+            aria-label={`Jours de l’AEM du contrat ${c.employeur || ''}`}
+          />
+        </label>
+        <label className={etiquette}>
           Brut (€)
           {t.aBrut ? (
             <input
@@ -184,7 +198,7 @@ const ContratsPage: React.FC = () => {
   const contrats = [...data.contrats].sort((a, b) => b.date.localeCompare(a.date));
   const margeParMois = new Map(sim.suivi.mois.map((m) => [m.cle, m]));
   const plafondEns = data.plus50ans ? PLAFOND_ENSEIGNEMENT_50_ANS : PLAFOND_ENSEIGNEMENT;
-  const nbCols = data.multiAnnexe ? 9 : 8;
+  const nbCols = data.multiAnnexe ? 10 : 9;
 
   const groupes: { cle: string; items: typeof contrats }[] = [];
   for (const c of contrats) {
@@ -256,6 +270,12 @@ const ContratsPage: React.FC = () => {
                 <th className="px-2 py-3">Type</th>
                 {data.multiAnnexe && <th className="px-2 py-3">Annexe</th>}
                 <th className="px-2 py-3 text-right">Nombre</th>
+                <th className="px-2 py-3">
+                  <span className="inline-flex items-center gap-1">
+                    Jours (AEM)
+                    <Aide texte="Jours de travail effectifs indiqués sur votre AEM. C’est cette valeur qui sert à la franchise congés payés : le guide retient les jours de l’AEM, et non un nombre de jours déduit des heures." />
+                  </span>
+                </th>
                 <th className="px-2 py-3 text-right">Brut (€)</th>
                 <th className="px-2 py-3 text-right">
                   <span className="inline-flex items-center gap-1">
@@ -369,6 +389,19 @@ const ContratsPage: React.FC = () => {
                               auto
                             </span>
                           )}
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            value={c.joursTravaille ?? ''}
+                            placeholder="—"
+                            onChange={(e) =>
+                              updateContrat(c.id, 'joursTravaille', e.target.value === '' ? undefined : Math.max(0, parseFloat(e.target.value) || 0))
+                            }
+                            className="input-sm w-16 text-right"
+                            aria-label={`Jours de l’AEM du contrat ${c.employeur || ''}`}
+                          />
                         </td>
                         <td className="px-2 py-1.5">
                           {t.aBrut ? (

@@ -9,6 +9,11 @@ const MonAJPage: React.FC = () => {
   const { data, updateField } = useIntermittence();
   const sim = useSimulation();
   const { affiliation: aff, ajCalculee } = sim;
+  // Base de la franchise CP : les jours de l'AEM quand ils sont saisis,
+  // sinon les jours déduits des heures (guide p. 13).
+  const affFranchise = sim.affOuverture ?? aff;
+  const joursFranchiseCPaEstimes = affFranchise.joursTravailAEM <= 0;
+  const joursFranchiseCP = joursFranchiseCPaEstimes ? affFranchise.joursTravail : affFranchise.joursTravailAEM;
 
   return (
     <div className="space-y-6">
@@ -183,8 +188,18 @@ const MonAJPage: React.FC = () => {
                   </dd>
                 </div>
                 <p className="mt-1 text-xs text-ink-muted">
-                  ⌊{nb((sim.affOuverture ?? aff).joursTravail, 1)} jours travaillés{sim.affOuverture ? ' (période qui a ouvert le droit)' : ''} × 2,5 / 24⌋, 30 j max ; 2 j/mois jusqu'à 24 j, 3 j au-delà.
+                  ⌊{nb(joursFranchiseCP, 1)} jours travaillés{sim.affOuverture ? ' (période qui a ouvert le droit)' : ''} × 2,5 / 24⌋, 30 j max ; 2 j/mois jusqu'à 24 j, 3 j au-delà.
                 </p>
+                {joursFranchiseCPaEstimes ? (
+                  <p className="mt-1 text-xs text-amber-200">
+                    Estimé à partir des heures. Le guide retient les « jours de travail effectifs indiqués sur
+                    l’AEM » : saisissez-les sur vos contrats (colonne « Jours (AEM) ») pour un calcul exact.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-xs text-ink-faint">
+                    D’après les jours de travail effectifs saisis sur vos AEM.
+                  </p>
+                )}
               </div>
               <div>
                 <div className="flex items-center justify-between">
