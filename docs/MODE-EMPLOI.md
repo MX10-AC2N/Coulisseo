@@ -40,6 +40,12 @@ Au premier lancement, un jeu de données fictif est chargé pour que l'applicati
 suite lisible. **Réinitialiser** (barre latérale ou barre du haut) vide tout : à faire avant de
 saisir vos propres données.
 
+### Sur téléphone
+
+La page **Contrats** s'adapte à l'écran : sur un téléphone, chaque contrat est une **carte**
+(champs empilés et étiquetés) au lieu de la grille à neuf colonnes, qui dépasserait de plus de
+500 px la largeur de l'écran. Tout se saisit de la même façon ; seule la présentation change.
+
 ### Coller une période d'activité
 
 Pour éviter de ressaisir contrat par contrat, la page **Contrats** propose de **coller une période
