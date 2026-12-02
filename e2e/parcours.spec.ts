@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test';
+import { attendreApp, surveillerErreurs, TEXTE_EXEMPLE } from './aide';
+
+/**
+ * Parcours de l'application : navigation, recherche, actions, export.
+ *
+ * Ces tests vérifient ce que voit l'utilisateur, pas l'état interne :
+ * ils sont le garde-fou contre une régression d'interface.
+ */
+
+test.describe('parcours', () => {
+  test('le tableau de bord se charge sans erreur', async ({ page }) => {
+    const erreurs = surveillerErreurs(page);
+    await attendreApp(page, '/');
+
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Tableau de bord');
+    // Le résumé de la barre latérale : l'allocation journalière est affichée.
+    await expect(page.getByText('Allocation journalière', { exact: true })).toBeVisible();
+
+    expect(erreurs).toEqual([]);
+  });
+
+  test('la navigation mène aux écrans principaux', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    for (const [lien, titre] of [
+      ['Contrats', 'Contrats'],
+      ['Réexamen', 'Réexamen'],
+      ['Comparateur', 'Comparateur'],
+      ['Actions', 'Actions'],
+      ['Fiscalité', 'Fiscalité'],
+    ] as const) {
+      await page.getByRole('link', { name: lien, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(titre);
+    }
+  });
+
+  test('la recherche répond à une question posée en clair', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    await page.keyboard.press('Control+k');
+    const palette = page.getByRole('dialog', { name: 'Recherche' });
+    await expect(palette).toBeVisible();
+
+    const champ = palette.getByRole('textbox', { name: 'Rechercher' });
+    await champ.fill('combien je touche');
+
+    // L'entrée « Combien je touche par jour » répond par un montant calculé.
+    const entree = palette.getByRole('button', { name: /Combien je touche par jour/ });
+    await expect(entree).toBeVisible();
+    await entree.click();
+
+    // La réponse est chiffrée : elle contient un montant en euros.
+    await expect(palette.getByText(/\d+,\d\d\s?€/)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(palette).toBeHidden();
+  });
+
+  test('le bandeau d’exemple signale des données fictives', async ({ page }) => {
+    // Le bandeau est affiché sur la page Synthèse.
+    await attendreApp(page, '/synthese');
+    await expect(page.getByText(TEXTE_EXEMPLE)).toBeVisible();
+  });
+
+  test('une action cochée survit au rechargement', async ({ page }) => {
+    await attendreApp(page, '/actions');
+
+    const bouton = page.locator('button[aria-pressed]').first();
+    await expect(bouton).toBeVisible();
+
+    // L'étiquette porte le titre de l'action : « Cocher <titre> ».
+    const etiquette = (await bouton.getAttribute('aria-label')) ?? '';
+    const titre = etiquette.replace(/^(Cocher|Décocher)\s+/, '');
+    expect(titre.length).toBeGreaterThan(0);
+
+    await bouton.click();
+
+    // Une action cochée change de carte (« Traitées ») : on la cherche par son
+    // titre, pas par sa position.
+    // « Décocher <titre> » ne correspond qu'à la case à cocher, pas au bouton
+    // « Supprimer <titre> » qui contient le même texte.
+    const cochee = page.getByRole('button', { name: 'Décocher ' + titre });
+    await expect(cochee).toHaveAttribute('aria-pressed', 'true');
+
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Actions');
+    await expect(page.getByRole('button', { name: 'Décocher ' + titre })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('l’export produit un fichier JSON exploitable', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    const [telechargement] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Exporter' }).click(),
+    ]);
+    expect(telechargement.suggestedFilename()).toBe('simulation_intermittence.json');
+
+    const chemin = await telechargement.path();
+    expect(chemin).toBeTruthy();
+  });
+
+  test('le dossier à imprimer est généré', async ({ page }) => {
+    await attendreApp(page, '/dossier');
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Dossier');
+    // La feuille A4 contient l'identification et le détail du calcul.
+    await expect(page.getByText(/Allocation journalière/).first()).toBeVisible();
+  });
+
+  test('le lien d’évitement conduit au contenu', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    await page.keyboard.press('Tab');
+    const lien = page.getByRole('link', { name: 'Aller au contenu principal' });
+    await expect(lien).toBeFocused();
+
+    await lien.press('Enter');
+    await expect(page).toHaveURL(/#contenu$/);
+  });
+});

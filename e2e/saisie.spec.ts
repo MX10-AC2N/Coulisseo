@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+import { attendreApp, repartirDeZero } from './aide';
+
+/**
+ * Saisie : contrats, import d'une période d'activité, comparateur.
+ *
+ * Ce sont les trois chemins par lesquels l'utilisateur entre ses données :
+ * ils doivent rester fiables, y compris sur le build de production.
+ */
+
+const RELEVE = [
+  '01/03/2026 - 15/03/2026 | Chez Théâtre ABC | 35 heures | brut 1 250,00 €',
+  '10/04/2026 - 20/04/2026 | Chez Production XYZ | 3 cachets | 600 €',
+].join('\n');
+
+test.describe('saisie', () => {
+  test('un contrat saisi entre dans le décompte des heures', async ({ page }) => {
+    await repartirDeZero(page);
+    await page.getByRole('link', { name: 'Contrats', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Contrats');
+
+    // On ne compte que les lignes de contrat : chaque mois du tableau
+    // commence par une ligne d'en-tête, sans champ modifiable.
+    const lignes = page.locator('table tbody tr:has(input)');
+    const avant = await lignes.count();
+
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await expect(lignes).toHaveCount(avant + 1);
+
+    // La nouvelle ligne est modifiable : on renseigne un volume.
+    const volumes = page.locator('input[type="number"]');
+    await volumes.last().fill('120');
+    await expect(page.getByText('120 h').first()).toBeVisible();
+  });
+
+  test('l’import d’une période d’activité ajoute les contrats relus', async ({ page }) => {
+    await repartirDeZero(page);
+    await page.getByRole('link', { name: 'Contrats', exact: true }).click();
+
+    await page.getByLabel(/Texte de la période/i).fill(RELEVE);
+    await page.getByRole('button', { name: /Analyser le texte/ }).click();
+
+    // Le tableau propose deux lignes, toutes cochées.
+    const tableau = page.locator('table').last();
+    await expect(tableau.locator('tbody tr')).toHaveCount(2);
+    await expect(tableau.getByText('Théâtre ABC')).toBeVisible();
+    await expect(tableau.getByText('Production XYZ')).toBeVisible();
+
+    await page.getByRole('button', { name: /Ajouter à mes contrats/ }).click();
+    await expect(page.getByText(/2 contrats ajoutés/)).toBeVisible();
+
+    // Les contrats sont bien dans la liste des contrats.
+    await expect(page.getByText('Théâtre ABC').first()).toBeVisible();
+  });
+
+  test('l’import ne devine pas : une ligne illisible est signalée', async ({ page }) => {
+    await repartirDeZero(page);
+    await page.getByRole('link', { name: 'Contrats', exact: true }).click();
+
+    await page.getByLabel(/Texte de la période/i).fill('ligne sans date ni volume');
+    await page.getByRole('button', { name: /Analyser le texte/ }).click();
+
+    await expect(page.getByText(/non comprise/)).toBeVisible();
+  });
+
+  test('le comparateur oppose les hypothèses et annule l’écart de référence', async ({ page }) => {
+    await attendreApp(page, '/comparateur');
+
+    const volumes = page.locator('input[type="number"]');
+    await volumes.nth(0).fill('120');
+    await volumes.nth(1).fill('3600');
+    await volumes.nth(2).fill('3');
+    await volumes.nth(3).fill('600');
+
+    const tableau = page.locator('table').first();
+    await expect(tableau).toBeVisible();
+
+    // Quatre colonnes : Aujourd'hui, A, B, A+B.
+    await expect(tableau.locator('thead th')).toHaveCount(5);
+
+    const lignes = tableau.locator('tbody tr');
+    // La ligne « Écart par jour » : 0 € pour la référence, positif pour A.
+    const ecart = lignes.nth(1);
+    await expect(ecart.locator('td').nth(1)).toHaveText('0,00\u00a0€');
+    await expect(ecart.locator('td').nth(2)).toContainText('+');
+  });
+
+  test('le comparateur n’affiche rien tant qu’aucune hypothèse n’est remplie', async ({ page }) => {
+    await attendreApp(page, '/comparateur');
+    await expect(page.getByText(/Renseignez au moins un volume/)).toBeVisible();
+  });
+});
