@@ -25,9 +25,11 @@ npm run dev       # http://localhost:3000
 |---|---|
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | les 143 tests (vitest) |
+| `npm test` | les 143 tests unitaires (vitest) |
+| `npm run test:e2e` | les 13 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
+| `npm run test:e2e:ui` | les scénarios en mode interactif (mise au point) |
 | `npm run deploy` | publication sur GitHub Pages |
 
 ## Structure
@@ -51,6 +53,29 @@ src/
 ├── context/      état global et format de sauvegarde (v4, migration v1/v2/v3)
 └── lib/*.test.ts les tests, à côté du code qu'ils couvrent
 ```
+
+## Les tests de bout en bout
+
+Les tests unitaires (vitest) vérifient le **moteur** : les règles de calcul, la fiscalité, le
+réexamen. Les tests de bout en bout (Playwright) vérifient l'**application** : ce que voit
+l'utilisateur, sur le build de production.
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| `e2e/parcours.spec.ts` | chargement sans erreur console, navigation, recherche ⌘K, actions cochées, export JSON, dossier imprimable, lien d'évitement |
+| `e2e/saisie.spec.ts` | saisie d'un contrat, import d'une période d'activité, ligne non comprise, comparateur de scénarios |
+
+Ils se lancent avec `npm run test:e2e`. Playwright construit le site et lance lui-même le
+serveur : `npm run test:e2e:ui` ouvre l'interface interactive, avec les traces et les captures
+d'écran de chaque scénario.
+
+Pour tester une version déjà en ligne (démonstration, déploiement), on pointe la suite vers elle :
+
+```bash
+E2E_BASE_URL=https://mx10-ac2n.github.io/Coulisseo/ npm run test:e2e
+```
+
+Un échec produit une trace, une capture d'écran et une vidéo, conservés dans `test-results/`.
 
 ## Les règles du projet
 
