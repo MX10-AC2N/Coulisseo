@@ -20,6 +20,7 @@ jobs:
   build:
     name: Construire
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Récupérer les sources
         uses: actions/checkout@v4
@@ -33,8 +34,18 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests de bout en bout
+        # Les scénarios pilotent le build de production : navigation, saisie,
+        # import d'activité, comparateur, recherche, export.
+        run: npm run test:e2e
+
       - name: Typage, tests et construction
-        # `check` = tsc --noEmit + les 111 tests + le build.
+        # `check` = tsc --noEmit + les tests unitaires + le build.
+        # Vient après les tests de bout en bout : ce build est celui qui est
+        # publié, avec le chemin de base du site.
         # Rien n'est publié si un test échoue : le site en ligne reste toujours sain.
         run: npm run check
         env:
@@ -52,6 +63,7 @@ jobs:
   deploy:
     name: Déployer
     needs: build
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
@@ -67,6 +79,7 @@ jobs:
     name: Vérifier le site en ligne
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Contrôler la réponse du site publié
         run: |

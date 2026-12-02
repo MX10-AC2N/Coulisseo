@@ -1,11 +1,15 @@
-# Contrôle continu : typage, tests et build sur chaque push et chaque pull request.
-name: CI — tests, typage et build
+# Contrôle continu : typage, tests unitaires, tests de bout en bout et build.
+name: CI — tests, typage et bout en bout
 
 on:
   push:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+
+# Permissions minimales : la CI lit le code, elle n'écrit rien.
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -15,6 +19,7 @@ jobs:
   controle:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -61,11 +66,10 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  audit:
-    name: Audit des dépendances
+  bout-en-bout:
+    name: Bout en bout (Chromium)
     runs-on: ubuntu-latest
-    # n bloque pas la CI : le rapport est visible dans le journal
-    continue-on-error: true
+    timeout-minutes: 20
     steps:
       - name: Récupérer les sources
         uses: actions/checkout@v4
@@ -79,5 +83,49 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: npm audit
-        run: npm audit --audit-level=high
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Lancer les tests de bout en bout
+        # Les scénarios pilotent le build de production comme un vrai
+        # utilisateur : saisie, import, comparateur, recherche, export.
+        run: npm run test:e2e
+
+      - name: Publier le rapport (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-bout-en-bout
+          path: e2e/rapport
+          retention-days: 7
+          if-no-files-found: ignore
+
+  audit:
+    name: Audit des dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer les sources
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Dépendances de production (bloquant)
+        # Ce qui part chez l'utilisateur : une vulnérabilité haute ou critique
+        # arrête la CI. Le correctif automatique propose par npm est une
+        # rupture de version majeure : la mise à jour se fait à la main.
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Dépendances de développement (rapport)
+        # Vitest et ses dépendances sont signalés par l'auditeur (Tinypool).
+        # Ils ne sont pas dans le site publié : le rapport est visible dans le
+        # journal, sans bloquer la CI.
+        continue-on-error: true
+        run: npm audit --audit-level=low
