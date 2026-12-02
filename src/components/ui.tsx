@@ -401,6 +401,17 @@ export function Segmented<T extends string | boolean>({
   );
 }
 
+/**
+ * Libellé de formulaire.
+ *
+ * Le libellé est un vrai `<label>` qui enveloppe le champ : l'association
+ * est donc implicite et le champ porte un nom accessible correct pour les
+ * lecteurs d'écran. `aria-label` écarte le texte du bouton d'aide (noté
+ * « Explication ») du nom accessible, qui resterait sinon parasite.
+ *
+ * L'indication (`hint`) reste hors du `<label>` : elle ne doit pas
+ * s'ajouter au nom accessible du champ.
+ */
 export const Field: React.FC<{ label: string; hint?: React.ReactNode; aide?: TermeGlossaire; children: React.ReactNode; className?: string }> = ({
   label,
   hint,
@@ -409,11 +420,13 @@ export const Field: React.FC<{ label: string; hint?: React.ReactNode; aide?: Ter
   className = '',
 }) => (
   <div className={`block ${className}`}>
-    <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-muted">
-      {label}
-      {aide && <Aide terme={aide} />}
-    </span>
-    {children}
+    <label aria-label={label} className="block text-sm font-medium text-ink-muted">
+      <span className="mb-1.5 flex items-center gap-1.5">
+        {label}
+        {aide && <Aide terme={aide} />}
+      </span>
+      {children}
+    </label>
     {hint && <span className="mt-1.5 block text-xs leading-relaxed text-ink-faint">{hint}</span>}
   </div>
 );
