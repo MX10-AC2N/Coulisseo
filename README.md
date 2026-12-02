@@ -41,6 +41,11 @@ Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueu
 
 Détail de chaque écran : [docs/MODE-EMPLOI.md](docs/MODE-EMPLOI.md).
 
+Le code est couvert par **156 tests** : 143 tests unitaires sur le moteur de calcul (les exemples
+chiffrés du guide France Travail), et 13 scénarios de bout en bout qui pilotent le build de
+production comme un utilisateur — navigation, saisie, import d'activité, comparateur, recherche,
+export. La CI les exécute à chaque push, et rien n'est publié sur GitHub Pages si l'un échoue.
+
 ## Les montants utilisés
 
 Ces valeurs sont **contrôlées automatiquement** chaque semaine par le workflow

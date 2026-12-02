@@ -1,4 +1,5 @@
 // vite.config.ts
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
@@ -37,6 +38,12 @@ export default defineConfig({
   define: { __DATE_MAJ__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   // chemin de base : '/Coulisseo/' pour GitHub Pages, './' pour une racine de domaine
   base: process.env.BASE_PATH ?? '/Coulisseo/',
+  test: {
+    // Les scénarios de bout en bout (e2e/*.spec.ts) appartiennent à
+    // Playwright : Vitest ne doit les collecting pas.
+    include: ["src/**/*.test.ts"],
+    exclude: ["e2e/**", "node_modules/**", "dist/**"],
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')
