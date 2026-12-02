@@ -29,10 +29,28 @@ Pour chaque contrat :
 - **Dates** — début et fin. Une date de fin précise change le calcul : c'est elle qui fixe la
   période de référence du droit suivant.
 - **Volume** — le nombre d'heures (ou de cachets, convertis à 12 h) et le **salaire brut** payé.
+- **Jours (AEM)** — facultatif : les **jours de travail effectifs indiqués sur l'AEM**. C'est cette
+  valeur qui sert à la franchise congés payés (voir plus bas), et non un nombre de jours déduit
+  des heures. Une journée de 3 h compte pour un jour, pas pour 0,375.
 - **Statut** — en cours ou terminé.
 
 Les contrats servent à deux choses : compter les **507 h** et calculer l'**allocation journalière**.
 Le revenu d'une activité hors spectacle réduit l'ARE du mois mais ne compte pas dans les 507 h.
+
+### Franchise congés payés : les jours de l'AEM
+
+Le guide de France Travail calcule la franchise congés payés sur les **jours de travail effectifs
+indiqués sur l'AEM** : 2,5 jours de congés pour 24 jours travaillés, franchise totale plafonnée à
+30 jours, consommée à raison de 2 jours par mois (3 au-delà de 24 jours de franchise totale).
+
+Si vous ne saisissez pas vos jours d'AEM, l'application les **estime** à partir des heures
+(heures ÷ 8 en annexe 8) et le signale (« Estimé à partir des heures »). L'estimation est
+trop basse quand vos journées de travail sont courtes : elle conduit à sous-estimer la franchise,
+donc à annoncer **plus de jours d'ARE que France Travail n'en verse**. Pour coller au réel, reportez
+les jours de travail effectifs de vos AEM dans la colonne **Jours (AEM)**.
+
+Tant que la colonne reste vide, la page **Mon droit** permet de passer les franchises en mode
+**Notification** : on y recopie la franchise congés payés indiquée sur le courrier France Travail.
 
 ### Le jeu d'exemple
 

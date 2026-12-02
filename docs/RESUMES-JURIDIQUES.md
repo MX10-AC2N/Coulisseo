@@ -19,7 +19,7 @@ montants restent indicatifs : **seule votre notification de France Travail fait 
 | AJ nette | aucune retenue ≤ 31,96 € ; retraite complémentaire 0,93 % du SJM (annexes 8 et 10) ; CSG (6,2 % ou 3,8 %) + CRDS 0,5 % sur 98,25 % au-delà de 60 € |
 | Date anniversaire | 12 mois (365 jours) après la fin du contrat qui a ouvert le droit ; examen le lendemain, ou au premier jour sans contrat spectacle si un contrat est en cours ce jour-là (guide, exemple 13) |
 | Délai d'attente | 7 jours à l'ouverture, sur des jours indemnisables |
-| Franchise congés payés | ⌊jours travaillés × 2,5 / 24⌋, plafonnée à 30 j ; 2 j/mois (≤ 24 j) ou 3 j/mois |
+| Franchise congés payés | ⌊jours travaillés × 2,5 / 24⌋, plafonnée à 30 j ; 2 j/mois (≤ 24 j) ou 3 j/mois. Jours = jours de travail effectifs de l'AEM (guide p. 13), sinon jours déduits des heures |
 | Franchise salaires | ⌊(salaires / SMIC mensuel) × (SJM / (3 × SMIC journalier))⌋ − 27, étalée sur 8 mois (arrondi supérieur) |
 | Activité dans le mois | jours de travail = heures / 8 (A8) ou / 10 (A10) ; seuil 26 j (A8) / 27 j (A10) → aucune ARE ; jours non indemnisables = ⌊jours × 1,4⌋ (A8) ou ⌊jours × 1,3⌋ (A10) |
 | Autres activités | hors spectacle : réduisent l'ARE du mois, ne comptent pas pour les 507 h ; non salarié : heures = revenu brut ÷ SMIC horaire |
