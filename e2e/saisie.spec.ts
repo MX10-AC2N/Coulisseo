@@ -33,7 +33,8 @@ test.describe('saisie', () => {
     // retenues, là où 120 cachets en donneraient 1 440.
     const ligne = page.locator('table tbody tr:has(input)').first();
     await ligne.locator('select').first().selectOption('Heures');
-    // Chaque ligne a deux champs numériques : le volume, puis le brut.
+    // Trois champs numériques par ligne : le volume, les jours de l'AEM,
+    // puis le brut. Le premier est donc le volume.
     const volume = ligne.locator('input[type="number"]').first();
     await volume.fill('120');
     await expect(volume).toHaveValue('120');
@@ -91,6 +92,28 @@ test.describe('saisie', () => {
     const ecart = lignes.nth(1);
     await expect(ecart.locator('td').nth(1)).toHaveText('0,00\u00a0€');
     await expect(ecart.locator('td').nth(2)).toContainText('+');
+  });
+
+  test('les jours de l’AEM changent la franchise congés payés', async ({ page }) => {
+    await repartirDeZero(page);
+    await page.getByRole('link', { name: 'Contrats', exact: true }).click();
+
+    // Une journée courte : 60 h, mais 20 jours de travail réels.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    const ligne = page.locator('table tbody tr:has(input)').first();
+    await ligne.locator('select').first().selectOption('Heures');
+    await ligne.locator('input[type="number"]').first().fill('60');
+    const joursAEM = ligne.locator('input[aria-label^="Jours de l’AEM"]');
+    await joursAEM.fill('20');
+
+    // La franchise CP est affichée sur la page « Mon droit ».
+    await page.getByRole('link', { name: 'Mon droit', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Mon droit');
+
+    // Sans les jours de l'AEM, la franchise serait nulle : 60 h ÷ 8 = 7,5 jours.
+    // Avec 20 jours réels, elle vaut ⌊20 × 2,5 / 24⌋ = 2 jours.
+    await expect(page.getByText(/⌊20 jours travaillés/)).toBeVisible();
+    await expect(page.getByText('D’après les jours de travail effectifs saisis sur vos AEM.')).toBeVisible();
   });
 
   test('le comparateur n’affiche rien tant qu’aucune hypothèse n’est remplie', async ({ page }) => {
