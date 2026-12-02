@@ -38,7 +38,20 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // Bureau : les écrans denses, la grille des contrats.
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: ['**/parcours.spec.ts', '**/saisie.spec.ts'],
+    },
+    // Téléphone : la saisie doit rester possible sans défilement horizontal.
+    {
+      name: 'mobile',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+      testMatch: ['**/mobile.spec.ts'],
+    },
+  ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
     url: baseURL,
