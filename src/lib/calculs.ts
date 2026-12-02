@@ -47,6 +47,17 @@ export interface Contrat {
   brut: number;
   /** Annexe du contrat, si différente de l'annexe générale (activités mixtes). */
   annexe?: Annexe;
+  /**
+   * Jours de travail effectifs indiqués sur l'AEM (guide p. 13).
+   *
+   * C'est cette valeur qui sert à la franchise congés payés : le guide
+   * retient les « jours de travail effectifs indiqués sur l'AEM », et non un
+   * nombre de jours déduit des heures. Un intermittent qui travaille 3 h par
+   * jour pendant 20 jours compte 20 jours, pas 7,5.
+   *
+   * Vide : les jours sont déduits des heures (NHT ÷ 8 ou ÷ 10).
+   */
+  joursTravaille?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -240,6 +251,8 @@ export interface PartMois {
   heures: number;
   brut: number;
   cachets: number;
+  /** Jours de travail effectifs de l'AEM, proratisés sur le mois. */
+  jours: number;
   employeur: string;
 }
 
@@ -270,6 +283,7 @@ export function repartirContrat(c: Contrat): PartMois[] {
       heures: heures * ratio,
       brut: c.brut * ratio,
       cachets: c.type === 'Cachet' ? c.nombre * ratio : 0,
+      jours: (c.joursTravaille ?? 0) * ratio,
       employeur: c.employeur,
     });
     cursor = new Date(y, m + 1, 1);
@@ -355,6 +369,13 @@ export interface Affiliation {
   annexeMajoritaire: Annexe;
   /** Jours de travail = NHT / 8 (A8) ou / 10 (A10). */
   joursTravail: number;
+  /**
+   * Jours de travail effectifs des AEM de la période (guide p. 13).
+   *
+   * Base de la franchise congés payés. Zéro quand les jours ne sont pas
+   * saisis : on retombe alors sur les jours déduits des heures.
+   */
+  joursTravailAEM: number;
   eligible: boolean;
   heuresManquantes: number;
   /** Mois où le plafond d'heures a été appliqué. */
@@ -385,6 +406,8 @@ function rogner(c: Contrat, debut: string, fin: string): Contrat {
     dateFin: f < fin ? f : fin,
     nombre: c.type === 'Arret' ? dedans : c.nombre * r,
     brut: c.brut * r,
+    // les jours de l'AEM suivent la même proportion que le volume
+    joursTravaille: c.joursTravaille === undefined ? undefined : c.joursTravaille * r,
   };
 }
 
@@ -418,6 +441,7 @@ export function affiliation(
   let joursArret = 0;
   let brutAutres = 0;
   const heuresParAnnexe: Record<Annexe, number> = { A8: 0, A10: 0 };
+  let joursTravailAEM = 0;
   for (const c of retenus) {
     if (c.type === 'Arret') {
       const j = joursEntre(c, periode.debut, periode.fin);
@@ -443,6 +467,8 @@ export function affiliation(
       heuresBrutes += p.heures;
       heuresParAnnexe[c.annexe ?? annexe] += p.heures;
       sr += p.brut;
+      // jours de travail effectifs de l'AEM : c'est la base de la franchise CP
+      joursTravailAEM += p.jours;
       const cur = parMois.get(p.cle) ?? { heures: 0, brut: 0, employeurs: new Set<string>() };
       cur.heures += p.heures;
       cur.brut += p.brut;
@@ -495,6 +521,7 @@ export function affiliation(
     heuresParAnnexe,
     annexeMajoritaire,
     joursTravail,
+    joursTravailAEM,
     eligible: heuresAffiliation >= SEUIL_HEURES,
     heuresManquantes: Math.max(0, SEUIL_HEURES - heuresAffiliation),
     moisPlafonnes: moisPlafonnes.sort(),

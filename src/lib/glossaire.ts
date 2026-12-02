@@ -18,7 +18,7 @@ export const GLOSSAIRE = {
   seuil: "Au-delà de 26 jours de travail (annexe 8) ou 27 (annexe 10) dans le mois, soit 208 h ou 270 h, aucune ARE n'est versée ce mois-là.",
   delai: "7 jours non payés au début de chaque nouveau droit, au plus une fois par période de 12 mois.",
   franchiseCP:
-    "Jours de congés payés déjà indemnisés par les Congés Spectacles pendant la période de référence : 2,5 jours par 24 jours travaillés, 30 jours maximum, retirés à raison de 2 ou 3 jours par mois.",
+    "Jours de congés payés déjà indemnisés par les Congés Spectacles pendant la période de référence : 2,5 jours par 24 jours travaillés, 30 jours maximum, retirés à raison de 2 ou 3 jours par mois. Base : les jours de travail effectifs indiqués sur votre AEM ; sans eux, l'application les estime à partir des heures (heures ÷ 8 en annexe 8) et le signale.",
   franchiseSal:
     "Retenue pour les hauts salaires : (salaires ÷ SMIC mensuel) × (SJM ÷ 3 SMIC journaliers) − 27 jours, étalée sur les 8 premiers mois. Nulle pour la plupart des intermittents.",
   plafondCumul:

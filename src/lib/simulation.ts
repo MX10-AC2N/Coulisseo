@@ -111,7 +111,13 @@ export function simulation(data: IntermittenceData, aujourdHui = new Date()): Si
   const ratioNetSalaire = 1 - Math.min(100, Math.max(0, toNum(data.tauxCotisationsSalaire, 22))) / 100;
 
   // franchises du droit en cours : calculées sur la période qui l'a ouvert
-  const franchiseCPAuto = franchiseCP(affDroit.joursTravail);
+  //
+  // La franchise congés payés se mesure sur les « jours de travail effectifs
+  // indiqués sur l'AEM » (guide p. 13). Quand ils sont saisis, on les utilise ;
+  // sinon on retombe sur les jours déduits des heures, qui sous-estiment le
+  // nombre de jours réels quand les journées de travail sont courtes.
+  const joursPourFranchiseCP = affDroit.joursTravailAEM > 0 ? affDroit.joursTravailAEM : affDroit.joursTravail;
+  const franchiseCPAuto = franchiseCP(joursPourFranchiseCP);
   // « salaires de la PRA » = toutes rémunérations, enseignement compris ; le SJM reste sur le SR
   const franchiseSalAuto = franchiseSalaires(affDroit.srBrut + affDroit.brutEnseignement + affDroit.brutAutres, sjmValeur, smic, 12);
   let fcp = franchiseCPAuto;
