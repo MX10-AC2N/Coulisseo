@@ -275,6 +275,11 @@ export function migrate(raw: unknown): IntermittenceData {
       annexe: c.annexe === 'A8' || c.annexe === 'A10' ? c.annexe : undefined,
       nombre: Math.max(0, num(c.nombre, 0)),
       brut: Math.max(0, num(c.brut, 0)),
+      // jours de travail effectifs de l'AEM (facultatif) : à conserver
+      joursTravaille:
+        c.joursTravaille === undefined || c.joursTravaille === null
+          ? undefined
+          : Math.max(0, Math.floor(num(c.joursTravaille, 0))),
     }));
 
   const historiqueRaw = Array.isArray(r.historique) ? r.historique.slice(0, MAX_DROITS) : [];
