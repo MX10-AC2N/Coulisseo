@@ -1,3 +1,5 @@
+## ⚠️ Développement en cours ⚠️
+
 <p align="center">
   <img src="public/logo-light.svg" alt="Coulisseo" height="64" />
 </p>
