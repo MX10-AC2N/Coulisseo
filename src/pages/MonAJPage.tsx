@@ -177,16 +177,16 @@ const MonAJPage: React.FC = () => {
             </p>
           )}
           {data.franchisesAuto ? (
-            <dl className="space-y-4 text-sm">
+            <div className="space-y-4 text-sm">
               <div>
-                <div className="flex items-center justify-between">
+                <dl className="flex items-center justify-between">
                   <dt className="font-medium text-ink-muted">Congés payés</dt>
                   <dd>
                     <Badge tone="amber">
                       {sim.franchiseCPAuto.total} j · {sim.franchiseCPAuto.forfaitMensuel} j/mois
                     </Badge>
                   </dd>
-                </div>
+                </dl>
                 <p className="mt-1 text-xs text-ink-muted">
                   ⌊{nb(joursFranchiseCP, 1)} jours travaillés{sim.affOuverture ? ' (période qui a ouvert le droit)' : ''} × 2,5 / 24⌋, 30 j max ; 2 j/mois jusqu'à 24 j, 3 j au-delà.
                 </p>
@@ -202,20 +202,20 @@ const MonAJPage: React.FC = () => {
                 )}
               </div>
               <div>
-                <div className="flex items-center justify-between">
+                <dl className="flex items-center justify-between">
                   <dt className="font-medium text-ink-muted">Salaires</dt>
                   <dd>
                     <Badge tone={sim.franchiseSalAuto.total > 0 ? 'amber' : 'neutral'}>
                       {sim.franchiseSalAuto.total} j{sim.franchiseSalAuto.total > 0 && ` · ${repartitionFranchiseSalaires(sim.franchiseSalAuto).join(' + ')}`}
                     </Badge>
                   </dd>
-                </div>
+                </dl>
                 <p className="mt-1 text-xs text-ink-muted">
                   ⌊(salaires / SMIC mensuel) × (SJM / 3 SMIC journaliers)⌋ − 27, sur 8 mois. SJM {eur(sim.sjm)}, SMIC {eur(sim.smic.horaire)}/h au{' '}
                   {formatDateFR(aff.periode.fin)}.
                 </p>
               </div>
-            </dl>
+            </div>
           ) : (
             <div className="grid grid-cols-2 gap-4">
               <Field label="Franchise CP (total)">

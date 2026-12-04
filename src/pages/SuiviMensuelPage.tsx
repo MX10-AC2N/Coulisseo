@@ -3,6 +3,7 @@ import { useIntermittence } from '../context/IntermittenceContext';
 import { useSimulation } from '../hooks/useSimulation';
 import { BarChart3, ChevronDown, Table2 } from 'lucide-react';
 import { Card, Kpi, Notice, PageHeader, Aide, eur, nb } from '../components/ui';
+import TableauDefilant from '../components/TableauDefilant';
 import { COEF_NON_INDEMNISABLE, DIVISEUR_JOUR, SEUIL_JOURS_TRAVAIL, cleMois, plafondCumul } from '../lib/calculs';
 
 const MOIS_COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -88,7 +89,7 @@ const SuiviMensuelPage: React.FC = () => {
             </li>
           </ol>
         )}
-        <div className="overflow-x-auto">
+        <TableauDefilant>
           <table className="num w-full min-w-[980px] text-sm">
             <thead className="text-xs font-medium text-ink-faint">
               <tr>
@@ -180,7 +181,7 @@ const SuiviMensuelPage: React.FC = () => {
               </tr>
             </tfoot>
           </table>
-        </div>
+        </TableauDefilant>
       </Card>
 
       {(mois.some((m) => m.plafondApplique) || sim.suivi.franchiseCPRestante > 0 || sim.suivi.franchiseSalRestante > 0) && (

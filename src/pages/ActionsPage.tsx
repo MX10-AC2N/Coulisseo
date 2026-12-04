@@ -50,7 +50,7 @@ const Ligne: React.FC<{ action: ActionItem; aujourdHui: string }> = ({ action, a
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`text-sm font-medium ${action.fait ? 'text-ink-dim line-through' : 'text-ink'}`}>
+          <span className={`text-sm font-medium ${action.fait ? 'text-ink-faint line-through' : 'text-ink'}`}>
             {action.titre}
           </span>
           <Badge tone={badgeType(action.type)}>

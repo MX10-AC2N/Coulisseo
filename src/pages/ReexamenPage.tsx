@@ -340,7 +340,7 @@ const ReexamenPage: React.FC = () => {
         ) : (
           <FenetreSecurite points={points} />
         )}
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <dl className="mt-4 grid gap-4 sm:grid-cols-3">
           <Stat label="AJ max projeté" value={eur(ajMax)} hint="au moment le plus favorable" />
           <Stat
             label="Mois non éligibles"
@@ -352,7 +352,7 @@ const ReexamenPage: React.FC = () => {
             value={`${nb(points.reduce((s, p) => s + p.heuresSortantes, 0), 0)} h`}
             hint="quittent la fenêtre de référence"
           />
-        </div>
+        </dl>
         {rupture && (
           <Notice tone="warn" className="mt-4">
             Sans contrat supplémentaire, le seuil des {SEUIL_HEURES} h ne serait plus atteint en <b>{rupture.label}</b>. Il
@@ -477,10 +477,10 @@ const ReexamenPage: React.FC = () => {
                   Sur les 12 mois du nouveau droit, ce contrat change votre revenu d{' '}
                   <b>{eur(Math.abs(scenario.gain12Mois), 0)}</b> ({scenario.deltaAj >= 0 ? 'en plus' : 'en moins'}).
                 </Notice>
-                <div className="grid grid-cols-2 gap-3">
+                <dl className="grid grid-cols-2 gap-3">
                   <Stat label="Examen des nouveaux droits" value={formatDateFR(scenario.dateExamen)} />
                   <Stat label="Anniversaire suivant" value={formatDateFR(scenario.dateAnniversaire)} />
-                </div>
+                </dl>
                 {!scenario.eligible && (
                   <Notice tone="error">
                     Attention : avec ce scénario, le seuil des {SEUIL_HEURES} h n'est pas atteint ({nb(scenario.heuresManquantes, 0)} h

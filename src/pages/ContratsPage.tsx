@@ -63,7 +63,7 @@ const CarteContrat: React.FC<{
           type="button"
           onClick={() => removeContrat(c.id)}
           aria-label={`Supprimer le contrat ${c.employeur || ''}`}
-          className="rounded-full p-1.5 text-ink-faint transition hover:bg-rose-400/12 hover:text-rose-400"
+          className="btn-icon rounded-full p-1.5 text-ink-faint transition hover:bg-rose-400/12 hover:text-rose-400"
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -323,7 +323,13 @@ const ContratsPage: React.FC = () => {
                     return (
                       <tr key={c.id} className={`group hover:bg-surface-muted ${compte && !inPRA ? 'text-ink-faint' : ''}`}>
                         <td className="px-2 py-1.5">
-                          <input type="date" value={c.date} onChange={(e) => updateContrat(c.id, 'date', e.target.value)} className="input-sm w-[126px] px-2" />
+                          <input
+                            type="date"
+                            value={c.date}
+                            onChange={(e) => updateContrat(c.id, 'date', e.target.value)}
+                            className="input-sm w-[126px] px-2"
+                            aria-label={`Début du contrat ${c.employeur || ''}`}
+                          />
                         </td>
                         <td className="px-2 py-1.5">
                           <input
@@ -333,6 +339,7 @@ const ContratsPage: React.FC = () => {
                             onChange={(e) => updateContrat(c.id, 'dateFin', e.target.value || undefined)}
                             className="input-sm w-[126px] px-2"
                             title="Facultatif : répartit le contrat sur plusieurs mois"
+                            aria-label={`Fin du contrat ${c.employeur || ''}`}
                           />
                         </td>
                         <td className="px-2 py-1.5">
@@ -342,10 +349,17 @@ const ContratsPage: React.FC = () => {
                             onChange={(e) => updateContrat(c.id, 'employeur', e.target.value)}
                             className="input-sm w-full min-w-[120px]"
                             placeholder={c.type === 'Arret' ? 'Motif (facultatif)' : c.type === 'Formation' ? 'Organisme' : 'Employeur'}
+                            aria-label="Employeur du contrat"
                           />
                         </td>
                         <td className="px-2 py-1.5">
-                          <select value={c.type} onChange={(e) => updateContrat(c.id, 'type', e.target.value as TypeContrat)} className="input-sm w-[124px]" title={t.aide}>
+                          <select
+                            value={c.type}
+                            onChange={(e) => updateContrat(c.id, 'type', e.target.value as TypeContrat)}
+                            className="input-sm w-[124px]"
+                            title={t.aide}
+                            aria-label="Type de contrat"
+                          >
                             {GROUPES.map((gr) => (
                               <optgroup key={gr} label={gr}>
                                 {(Object.keys(TYPES) as TypeContrat[])
@@ -381,6 +395,7 @@ const ContratsPage: React.FC = () => {
                                 className="input-sm w-20 text-right"
                                 min="0"
                                 step={c.type === 'Cachet' || c.type === 'Arret' ? 1 : 0.5}
+                                aria-label={`Nombre (${t.unite}) du contrat ${c.employeur || ''}`}
                               />
                               <span className="w-9 truncate text-[11px] text-ink-faint">{t.unite === 'cachets' ? 'cach.' : t.unite === 'jours' ? 'j' : t.unite}</span>
                             </div>
@@ -412,6 +427,7 @@ const ContratsPage: React.FC = () => {
                               className="input-sm w-24 text-right"
                               min="0"
                               step="0.01"
+                              aria-label={`Salaire brut du contrat ${c.employeur || ''}`}
                             />
                           ) : (
                             <span className="block pr-3 text-right text-ink-faint">—</span>

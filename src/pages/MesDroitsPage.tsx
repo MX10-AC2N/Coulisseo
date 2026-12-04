@@ -74,19 +74,19 @@ const PerteOnglet: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 rounded-4xl bg-brand-600 p-6 text-white sm:flex-row sm:items-center lg:col-span-2">
+        <div className="flex flex-col gap-6 rounded-4xl bg-brand-700 p-6 text-white sm:flex-row sm:items-center lg:col-span-2">
           <Ring value={heures} max={SEUIL_HEURES} size={148} dark>
             <span className="num text-3xl font-medium text-lime-300">{nb(heures)}</span>
-            <span className="text-xs text-brand-200">/ {SEUIL_HEURES} h</span>
+            <span className="text-xs text-brand-100">/ {SEUIL_HEURES} h</span>
           </Ring>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-sm text-brand-200">
+            <p className="flex items-center gap-1.5 text-sm text-brand-100">
               À la date anniversaire du {formatDateFR(sim.dateAnniversaire)} <Aide terme="dateAnniversaire" dark />
             </p>
             <p className="mt-2 text-3xl font-medium tracking-tight text-lime-300">{t.titre}</p>
-            <p className="mt-2 text-sm leading-relaxed text-brand-200">{t.texte}</p>
+            <p className="mt-2 text-sm leading-relaxed text-brand-100">{t.texte}</p>
             <div className="mt-5">
-              <label className="flex items-center justify-between text-xs text-brand-200">
+              <label className="flex items-center justify-between text-xs text-brand-100">
                 <span>Et si j'avais… (vos contrats actuels : {nb(heuresActuelles)} h)</span>
                 <span className="num font-semibold text-white">{nb(heures)} h</span>
               </label>
@@ -100,7 +100,7 @@ const PerteOnglet: React.FC = () => {
                 className="mt-2 w-full accent-lime-300"
                 aria-label="Heures à la date anniversaire"
               />
-              <div className="relative mt-1 h-4 text-[10px] text-brand-200">
+              <div className="relative mt-1 h-4 text-[10px] text-brand-100">
                 <span className="absolute -translate-x-1/2" style={{ left: `${(SEUIL_RATTRAPAGE / Math.max(700, heuresActuelles)) * 100}%` }}>
                   338 h
                 </span>

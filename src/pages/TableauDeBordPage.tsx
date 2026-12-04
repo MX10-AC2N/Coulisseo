@@ -47,7 +47,7 @@ const Frise: React.FC<{ debut: string; fin: string; aujourdhui: string; marqueur
       {/* jalons de mois, au-dessus du rail */}
       {marqueurs.map((m) => (
         <div key={m} className="absolute -translate-x-1/2 text-center" style={{ left: `${pos(m)}%`, top: 0 }}>
-          <div className="whitespace-nowrap text-[10px] text-ink-dim">{MOIS_COURTS[parseDate(m).getMonth()]}</div>
+          <div className="whitespace-nowrap text-[10px] text-ink-faint">{MOIS_COURTS[parseDate(m).getMonth()]}</div>
           <div className="mx-auto mt-1 h-4 w-px bg-white/15" />
         </div>
       ))}
@@ -94,7 +94,7 @@ const RevenusMensuels: React.FC<{ mois: { cle: string; label: string; net: numbe
                 <div className="absolute bottom-0 w-full bg-lime-400/85 transition-all" style={{ height: `${(hAre / (hSalaire + hAre || 1)) * 100}%` }} />
               </div>
             </div>
-            <span className="num truncate text-[10px] text-ink-dim">{m.label}</span>
+            <span className="num truncate text-[10px] text-ink-faint">{m.label}</span>
           </div>
         );
       })}
@@ -186,12 +186,12 @@ const TableauDeBordPage: React.FC = () => {
 
           <div className="hidden h-16 w-px bg-line-soft lg:block" />
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
             <Stat label="AJ brute" value={sim.ajBrute > 0 ? eur(sim.ajBrute) : '—'} hint={sim.ajBrute > 0 ? `${eur(sim.retenues.net)} net` : 'non notifiée'} />
             <Stat label="Heures 507 h" value={`${nb(aff.heuresAffiliation, 0)} h`} hint={aff.eligible ? 'seuil atteint' : `manque ${nb(aff.heuresManquantes, 0)} h`} />
             <Stat label="Salaire de réf." value={eur(aff.sr, 0)} hint={`${nb(aff.nht, 0)} h retenues`} />
             <Stat label="Net moyen / mois" value={eur(netMoyen, 0)} hint={`${moisSuivi.length} mois suivis`} />
-          </div>
+          </dl>
         </div>
       </Card>
 
@@ -243,7 +243,9 @@ const TableauDeBordPage: React.FC = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <div className="space-y-6">
+        {/* min-w-0 : sans cela, un enfant au contenu large élargit la piste
+            et la page déborde sur un téléphone. */}
+        <div className="min-w-0 space-y-6">
           {/* ------------------------------------------------------- Frise */}
           <Card title="Frise du droit" icon={<Clock className="h-4 w-4" />}>
             <p className="mb-8 text-xs text-ink-muted">
@@ -284,7 +286,7 @@ const TableauDeBordPage: React.FC = () => {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* ------------------------------------------------ À faire */}
           <Card
             title="À faire"

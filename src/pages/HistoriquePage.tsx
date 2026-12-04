@@ -4,7 +4,9 @@ import { useIntermittence } from '../context/IntermittenceContext';
 import { useSimulation } from '../hooks/useSimulation';
 import { historiqueDroits, type LigneHistorique } from '../lib/simulation';
 import { Card, Badge, Notice, PageHeader, eur, nb } from '../components/ui';
+import TableauDefilant from '../components/TableauDefilant';
 import { formatDateFR } from '../lib/calculs';
+import DialogueConfirmation from '../components/DialogueConfirmation';
 
 const statutBadge = (l: LigneHistorique) =>
   l.statut === 'en-cours' ? <Badge tone="brand">en cours</Badge> : l.statut === 'projection' ? <Badge tone="lime">prochaine</Badge> : <Badge>passé</Badge>;
@@ -39,17 +41,16 @@ const HistoriquePage: React.FC = () => {
   const maxAJ = Math.max(1, ...lignes.map((l) => l.ajBrute ?? 0));
   const passes = lignes.filter((l) => l.statut === 'passe');
 
+  // Clôture du droit en cours : confirmation explicite, dans un dialogue accessible.
+  const [aCloturer, setACloturer] = useState<LigneHistorique | null>(null);
+
   const cloturer = () => {
     const enCours = lignes.find((l) => l.statut === 'en-cours');
     if (!enCours) return;
-    if (
-      !confirm(
-        `Clôturer le droit du ${formatDateFR(enCours.dateDebut)} (AJ ${enCours.ajBrute != null ? eur(enCours.ajBrute) : '—'}) et démarrer le droit suivant au ${formatDateFR(
-          sim.dateReexamen
-        )} ?\n\nLe droit actuel passe dans l'historique ; saisissez ensuite la nouvelle AJ notifiée dans « Mon droit ».`
-      )
-    )
-      return;
+    setACloturer(enCours);
+  };
+
+  const executerCloture = (enCours: LigneHistorique) => {
     setData((prev) => ({
       ...prev,
       historique: [
@@ -145,7 +146,7 @@ const HistoriquePage: React.FC = () => {
       </Card>
 
       <Card title="Droits" icon={<History className="h-4 w-4" />} bodyClassName="">
-        <div className="overflow-x-auto">
+        <TableauDefilant>
           <table className="w-full min-w-[860px] text-sm">
             <thead className="whitespace-nowrap text-left text-xs font-medium text-ink-faint">
               <tr>
@@ -167,7 +168,13 @@ const HistoriquePage: React.FC = () => {
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
                         {brut ? (
-                          <input type="date" value={brut.dateDebut} onChange={(e) => updateDroit(l.id, 'dateDebut', e.target.value)} className="input-sm w-40" />
+                          <input
+                            type="date"
+                            value={brut.dateDebut}
+                            onChange={(e) => updateDroit(l.id, 'dateDebut', e.target.value)}
+                            className="input-sm w-40"
+                            aria-label="Début du droit"
+                          />
                         ) : (
                           <span className="num font-medium">{formatDateFR(l.dateDebut)}</span>
                         )}
@@ -185,6 +192,7 @@ const HistoriquePage: React.FC = () => {
                           placeholder="AJ notifiée"
                           onChange={(e) => updateDroit(l.id, 'ajBrute', Math.max(0, parseFloat(e.target.value) || 0))}
                           className="input-sm w-28 text-right"
+                          aria-label="AJ brute notifiée"
                         />
                       ) : (
                         <span className="num font-semibold">{l.ajBrute != null ? eur(l.ajBrute) : '—'}</span>
@@ -241,7 +249,7 @@ const HistoriquePage: React.FC = () => {
               })}
             </tbody>
           </table>
-        </div>
+        </TableauDefilant>
         <div className="border-t border-line-soft p-3">
           <button onClick={() => addDroit()} className="btn-ghost">
             <Plus className="h-4 w-4" /> Ajouter un droit passé
@@ -253,7 +261,12 @@ const HistoriquePage: React.FC = () => {
         title="Progression"
         icon={<GitCompare className="h-4 w-4" />}
         action={
-          <select value={ref?.id ?? ''} onChange={(e) => setRefId(e.target.value)} className="input-sm">
+          <select
+            value={ref?.id ?? ''}
+            onChange={(e) => setRefId(e.target.value)}
+            className="input-sm"
+            aria-label="Droit de référence comparé"
+          >
             {comparables.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.statut === 'en-cours' ? 'Droit en cours' : 'Droit'} du {formatDateFR(l.dateDebut)}
@@ -294,6 +307,20 @@ const HistoriquePage: React.FC = () => {
           actuelle. Les parties A et B ne s'affichent que si heures et salaires du droit comparé sont connus.
         </p>
       </Card>
+      {aCloturer && (
+        <DialogueConfirmation
+          titre="Clôturer le droit en cours ?"
+          message={`Le droit du ${formatDateFR(aCloturer.dateDebut)} (AJ ${aCloturer.ajBrute != null ? eur(aCloturer.ajBrute) : '—'}) passe dans l'historique, et le droit suivant démarre au ${formatDateFR(
+            sim.dateReexamen
+          )}. Saisissez ensuite la nouvelle AJ notifiée dans « Mon droit ».`}
+          libelleConfirmer="Clôturer et continuer"
+          onConfirmer={() => {
+            executerCloture(aCloturer);
+            setACloturer(null);
+          }}
+          onAnnuler={() => setACloturer(null)}
+        />
+      )}
     </div>
   );
 };

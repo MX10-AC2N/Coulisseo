@@ -180,7 +180,7 @@ const Tableau: React.FC = () => {
                 <Stat label="AJ calculée" value={eur(ajCalculee.aj)} hint={`plancher ${eur(ajCalculee.plancher, 0)} · plafond ${eur(ajCalculee.plafond)}`} />
               </dl>
               {sim.ajBrute > 0 && (
-                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line-soft pt-4 sm:grid-cols-3">
+                <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line-soft pt-4 sm:grid-cols-3">
                   <Stat
                     aide="ajNette"
                     label="AJ nette (avant impôt)"
@@ -189,7 +189,7 @@ const Tableau: React.FC = () => {
                   />
                   <Stat label={`Après impôt (${nb(parseFloat(data.tauxPrelevement) || 0, 2)} %)`} value={eur(sim.retenues.net * (1 - tauxPAS))} />
                   <Stat label="Mois sans activité (30 j)" value={eur(sim.retenues.net * 30 * (1 - tauxPAS), 0)} hint="hors franchises" />
-                </div>
+                </dl>
               )}
             </>
           ) : (

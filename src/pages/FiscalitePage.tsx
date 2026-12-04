@@ -747,12 +747,12 @@ const FiscalitePage: React.FC = () => {
             </Card>
 
             <Card title="Vos repères" icon={<CalendarClock className="h-4 w-4" />}>
-              <div className="grid grid-cols-2 gap-4">
+              <dl className="grid grid-cols-2 gap-4">
                 <Stat label="Année déclarée" value={annee} hint={`déclaration en ${annee + 1}`} />
                 <Stat label="Plafond 10 %" value={eur(bareme.max, 0)} hint={bareme.source} />
                 <Stat label="Salaires bruts" value={courant ? eur(courant.SalairesBruts, 0) : '—'} hint="tous employeurs" />
                 <Stat label="ARE à reporter" value={courant ? eur(courant.AreBrute, 0) : '—'} hint="cases 1AP à 1DP" />
-              </div>
+              </dl>
             </Card>
           </div>
         </div>
