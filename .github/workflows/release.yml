@@ -34,7 +34,8 @@ jobs:
         run: npm ci
 
       - name: Construire le site
-        run: npm run build
+        # check = typage + tests + build : une version ne part jamais si un test echoue
+        run: npm run check
         env:
           BASE_PATH: './'
 
@@ -50,12 +51,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.version || github.ref_name }}
         run: |
+          # Git refuse de creer un tag sans identite : on la definit ici.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -f "$TAG" -m "Version $TAG"
           git push -f origin "$TAG"
-          gh release create "$TAG" \
-            --title "Coulisseo $TAG" \
-            --generate-notes \
-            coulisseo-site.zip
+          # Reexecuter le workflow ne doit pas echouer : la version existe deja,
+          # on remplace seulement l'archive.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "La version $TAG existe deja : l'archive est remplacee."
+            gh release upload "$TAG" coulisseo-site.zip --clobber
+          else
+            gh release create "$TAG" \
+              --title "Coulisseo $TAG" \
+              --generate-notes \
+              coulisseo-site.zip
+          fi
 
       - name: Joindre l'artefact
         uses: actions/upload-artifact@v7
