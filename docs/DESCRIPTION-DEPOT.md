@@ -43,7 +43,7 @@ chaque push sur `main`, sur `https://mx10-ac2n.github.io/Coulisseo/`.
 
 | Workflow | Quand | Ce qu'il fait |
 |---|---|---|
-| `CI — tests, typage et build` | chaque push, chaque PR | typage TypeScript strict, 111 tests, build sur Node 20 et 22, dépose le site en artefact |
+| `CI — tests, typage et build` | chaque push, chaque PR | typage TypeScript strict, 152 tests, build sur Node 20 et 22, dépose le site en artefact |
 | `Déploiement — GitHub Pages` | push sur `main` | construit avec le base `/Coulisseo/`, publie sur GitHub Pages, puis contrôle que le site en ligne répond |
 | `Prévisualisation — pull request` | PR ouverte ou mise à jour | construit le site et le dépose en artefact téléchargeable dans l'onglet Actions |
 | `Publication — version` | tag `v*` | crée une GitHub Release avec le site en archive |
@@ -85,4 +85,4 @@ Le détail des deux modes et le filet de sécurité automatique sont documentés
 [`BRANCHE-MAIN-PROTEE.md`](BRANCHE-MAIN-PROTEE.md).
 
 > En cas de push direct sur `main`, le workflow *Déploiement — GitHub Pages* ne publie qu'après
-> `npm run check` (typage + 111 tests + build) : une erreur ne peut pas atteindre le site en ligne.
+> `npm run check` (typage + 152 tests + build) : une erreur ne peut pas atteindre le site en ligne.

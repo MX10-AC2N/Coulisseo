@@ -25,7 +25,7 @@ source du dépôt — une page blanche.
 
 ### Ce qui protège le site
 
-- le déploiement n'exécute `npm run check` (typage + **111 tests** + build) : rien n'est publié si
+- le déploiement n'exécute `npm run check` (typage + **152 tests** + build) : rien n'est publié si
   un test échoue, la version saine précédente reste en ligne ;
 - un job *Vérifier le site en ligne* contrôle la réponse HTTP du site publié après chaque
   déploiement ;
@@ -45,7 +45,7 @@ Le tag `v*` crée une **GitHub Release** avec le site construit en archive.
 
 | Workflow | Déclencheur | Effet |
 |---|---|---|
-| *CI — tests, typage et build* | push, PR | typecheck + 111 tests + build (Node 20 et 22), artefact du site, audit des dépendances |
+| *CI — tests, typage et build* | push, PR | typecheck + 152 tests + build (Node 20 et 22), artefact du site, audit des dépendances |
 | *Déploiement — GitHub Pages* | push sur `main` | construit avec la base `/Coulisseo/`, publie, vérifie le site en ligne |
 | *Prévisualisation — pull request* | PR ouverte ou mise à jour | artefact avec le site construit, téléchargeable depuis l'onglet Actions |
 | *Publication — version* | tag `v*` | GitHub Release + archive du site |

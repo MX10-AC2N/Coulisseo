@@ -25,8 +25,8 @@ npm run dev       # http://localhost:3000
 |---|---|
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | les 149 tests unitaires (vitest) |
-| `npm run test:e2e` | les 22 scénarios de bout en bout (Playwright) |
+| `npm test` | les 152 tests unitaires (vitest) |
+| `npm run test:e2e` | les 26 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
 | `npm run test:e2e:ui` | les scénarios en mode interactif (mise au point) |
@@ -67,6 +67,7 @@ l'utilisateur, sur le build de production.
 | `e2e/saisie.spec.ts` | saisie d'un contrat, import d'une période d'activité, ligne non comprise, comparateur de scénarios |
 | `e2e/mobile.spec.ts` | sur téléphone : pas de débordement horizontal, saisie complète à l'écran, cartes à la place de la grille, barre de navigation basse et tiroir « Plus » |
 | `e2e/accessibilite.spec.ts` | contrôle automatique (axe-core) de tous les écrans : aucune violation sérieuse ou critique |
+| `e2e/notification.spec.ts` | relecture d'une notification France Travail : montant net détecté, franchise signalée quand la période d'ouverture manque, suivi conforme |
 
 Ils se lancent avec `npm run test:e2e`. Playwright construit le site et lance lui-même le
 serveur : `npm run test:e2e:ui` ouvre l'interface interactive, avec les traces et les captures
@@ -104,6 +105,12 @@ journal sans bloquer : c'est le test de contraste qui fait foi.
 Les règles suivies : un champ a toujours un libellé (visible ou `aria-label`), une action
 destructive passe par un dialogue (jamais `window.confirm`), un message qui apparaît est
 annoncé (`role="status"`), et les cibles tactiles font au moins 44 px sur téléphone.
+
+Le composant `Field` (le libellé de formulaire) nomme le champ par `aria-labelledby` : le
+nom accessible est le texte du libellé, sans le jargon du bouton d'aide ni l'unité
+affichée à côté. Le bouton d'aide est placé **hors** du `<label>` : placé dedans,
+il en deviendrait le contrôle, et le champ n'aurait plus de nom accessible — un défaut
+qu'axe-core ne voit pas. `e2e/notification.spec.ts` s'en assure sur le champ « AJ brute ».
 
 ## Les règles du projet
 

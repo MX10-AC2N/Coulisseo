@@ -109,7 +109,41 @@ contient vos salaires en clair.
 
 ---
 
-## 3. Anticiper
+## 3. Relire sa notification France Travail
+
+La page **Mon droit** confront votre notification à vos contrats. Deux pièges y sont détectés.
+
+### L'allocation journalière nette, pas brute
+
+La notification annonce l'allocation **nette** (avant le prélèvement à la source de l'impôt sur le
+revenu). L'application raisonne en **brut** et applique elle-même les retenues sociales.
+
+Si vous recopiez le net dans le champ « AJ brute de votre notification », l'application vous le
+signale et propose le brut qu'elle recalcule sur vos contrats, bouton **Corriger**. La différence
+tient à la retraite complémentaire et à la CSG/CRDS : de l'ordre d'un euro par jour, soit une
+dizaine d'euros par mois de droit.
+
+Vous pouvez aussi **laisser le champ vide** : l'application calcule le brut à partir de vos
+contrats et rappelle le net qu'elle en déduit — c'est ce montant que votre notification annonce.
+Le champ reste utile pour corriger l'AJ lorsque vos contrats ne suffisent pas à la retrouver.
+
+### La franchise congés payés de la période d'ouverture
+
+La franchise de votre courrier porte sur la **période qui a ouvert le droit** (les douze mois
+précédant la fin du contrat d'ouverture). Si ces contrats-là ne sont pas saisis, l'application ne
+peut pas reprendre les jours de travail effectifs de l'AEM : elle affiche « Période d'ouverture
+incomplète » et la franchise se trouve sous-estimée — le mois affiche alors plus de jours d'ARE
+que France Travail n'en verse.
+
+Deux solutions : saisir les contrats de cette période (avec leurs **jours d'AEM**), ou passer les
+franchises en mode **Notification** et recopier les jours de votre courrier (9 jours dans l'exemple
+ci-dessus, à raison de 2 jours par mois). Les franchises non appliquées sont reportées sur le mois
+suivant, comme France Travail les applique.
+
+---
+
+## 4. Anticiper
+
 
 La page **Réexamen** fait trois choses : projeter, comparer, recommander.
 
@@ -142,7 +176,7 @@ dans votre sauvegarde tant que vous ne l'avez pas saisi.
 
 ---
 
-## 4. Déclarer ses revenus
+## 5. Déclarer ses revenus
 
 La page **Fiscalité** est en quatre onglets : frais professionnels, montants à déclarer, CESU,
 calendrier. Elle prépare la déclaration, elle ne la dépose pas.
@@ -151,7 +185,7 @@ Détail : [FISCALITE.md](FISCALITE.md).
 
 ---
 
-## 5. Imprimer le dossier
+## 6. Imprimer le dossier
 
 La page **Dossier** sort un récapitulatif A4 : identification, droit en cours, période de référence,
 détail du calcul de l'AJ, contrats, suivi mensuel, échéances, pièces jointes.
