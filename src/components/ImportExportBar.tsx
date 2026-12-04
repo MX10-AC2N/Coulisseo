@@ -25,7 +25,7 @@ const ImportExportBar: React.FC<{ compact?: boolean }> = ({ compact }) => {
   };
 
   const cls = compact
-    ? 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-brand-200 hover:bg-white/10 hover:text-white'
+    ? 'btn-icon flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-brand-200 hover:bg-white/10 hover:text-white'
     : 'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-brand-200 hover:bg-white/10 hover:text-white';
 
   return (

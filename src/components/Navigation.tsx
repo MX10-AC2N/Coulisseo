@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 import {
   Home,
   List,
@@ -71,46 +71,12 @@ export const NAV_GROUPES: { titre: string; pages: PageNav[] }[] = [
 /** Liste à plat : conservée pour les usages existants (liens directs, tests). */
 export const PAGES: PageNav[] = NAV_GROUPES.flatMap((g) => g.pages);
 
-const Navigation: React.FC<{ variant?: 'side' | 'top' }> = ({ variant = 'side' }) => {
-  const location = useLocation();
-  const navRef = useRef<HTMLElement>(null);
-  // mobile : garder l'onglet actif visible dans la barre défilante
-  useEffect(() => {
-    const actif = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    const nav = navRef.current;
-    if (actif && nav) {
-      const gauche = actif.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
-      nav.scrollTo({ left: gauche - nav.clientWidth / 2 + actif.clientWidth / 2, behavior: 'smooth' });
-    }
-  }, [location.pathname]);
-
-  if (variant === 'top') {
-    return (
-      <nav ref={navRef} className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        {PAGES.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                isActive ? 'bg-lime-400 text-brand-950' : 'text-brand-200 hover:bg-white/10 hover:text-ink'
-              }`
-            }
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-    );
-  }
-
+const Navigation: React.FC = () => {
   return (
     <nav className="flex flex-col gap-5">
       {NAV_GROUPES.map((groupe) => (
         <div key={groupe.titre}>
-          <p className="mb-1.5 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-dim">{groupe.titre}</p>
+          <p className="mb-1.5 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">{groupe.titre}</p>
           <div className="flex flex-col gap-0.5">
             {groupe.pages.map(({ to, label, icon: Icon, badge }) => (
               <NavLink

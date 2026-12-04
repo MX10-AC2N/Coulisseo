@@ -148,12 +148,15 @@ const ImportActiviteCard: React.FC = () => {
             </button>
           </div>
 
-          {importe > 0 && (
-            <p className="mt-2 text-xs text-lime-300">
-              {importe} contrat{importe > 1 ? 's' : ''} ajouté{importe > 1 ? 's' : ''}. Vérifiez les
-              dates dans la liste ci-dessus.
-            </p>
-          )}
+          {/* La région live est toujours présente : le message est annoncé dès qu'il change. */}
+          <p className="mt-2 text-xs text-lime-300" role="status" aria-live="polite">
+            {importe > 0 && (
+              <>
+                {importe} contrat{importe > 1 ? 's' : ''} ajouté{importe > 1 ? 's' : ''}. Vérifiez les
+                dates dans la liste ci-dessus.
+              </>
+            )}
+          </p>
         </div>
       )}
 

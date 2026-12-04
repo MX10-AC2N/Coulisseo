@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Info } from 'lucide-react';
 import { GLOSSAIRE, type TermeGlossaire } from '../lib/glossaire';
 
 type Tone = 'neutral' | 'brand' | 'green' | 'amber' | 'red' | 'blue' | 'lime';
@@ -84,11 +85,11 @@ export const Aide: React.FC<{ terme?: TermeGlossaire; texte?: React.ReactNode; c
         }}
         onFocus={() => setOuvert(true)}
         onBlur={() => setOuvert(false)}
-        className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold normal-case leading-none transition ${
+        className={`inline-flex h-6 w-6 items-center justify-center rounded-full transition ${
           dark ? 'bg-white/15 text-white/80 hover:bg-white/25' : 'bg-white/10 text-ink-faint ring-1 ring-inset ring-white/10 hover:bg-lime-400/20 hover:text-lime-200'
         }`}
       >
-        i
+        <Info className="h-3 w-3" aria-hidden="true" />
       </button>
       {ouvert &&
         pos &&
@@ -420,7 +421,7 @@ export const Field: React.FC<{ label: string; hint?: React.ReactNode; aide?: Ter
   className = '',
 }) => (
   <div className={`block ${className}`}>
-    <label aria-label={label} className="block text-sm font-medium text-ink-muted">
+    <label className="block text-sm font-medium text-ink-muted">
       <span className="mb-1.5 flex items-center gap-1.5">
         {label}
         {aide && <Aide terme={aide} />}

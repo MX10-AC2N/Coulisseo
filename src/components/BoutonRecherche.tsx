@@ -6,8 +6,8 @@ export const BoutonRecherche: React.FC<{ className?: string; compact?: boolean }
   <button
     type="button"
     onClick={() => window.dispatchEvent(new CustomEvent('coulisseo:recherche'))}
-    className={`flex items-center gap-2 rounded-lg border border-line bg-surface-soft px-2.5 py-1.5 text-xs text-ink-faint transition hover:border-brand-400 hover:text-ink-muted ${className}`}
-    aria-label="Rechercher dans l’application (Ctrl+K)"
+    className={`btn-icon flex items-center gap-2 rounded-lg border border-line bg-surface-soft px-2.5 py-1.5 text-xs text-ink-faint transition hover:border-brand-400 hover:text-ink-muted ${className}`}
+    aria-label="Rechercher ⌘K dans l’application (Ctrl+K)"
   >
     <Search className="h-3.5 w-3.5" />
     {!compact && (
