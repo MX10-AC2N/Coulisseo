@@ -47,12 +47,20 @@ export default {
           dark: '#101d1c',
         },
         // texte
+        // Les quatre niveaux sont conformes au contraste AA (4,5:1) sur tous
+        // les fonds du thème, voile lumineux compris. Le gris d'avant
+        // (`#6d8280` et `#536663`) tombait à 2,2:1 sur les surfaces éclairées :
+        // les petites légendes en 11 px étaient illisibles. Voir
+        // src/lib/contraste.test.ts, qui verrouille ces valeurs.
         ink: {
           DEFAULT: '#e9f3f1',
           strong: '#ffffff',
           muted: '#9db2af',
-          faint: '#6d8280',
-          dim: '#536663',
+          faint: '#8ba3a1',
+          // Alias de `faint` : sur ce thème, un quatrième niveau plus sombre
+          // passerait sous 4,5:1. La hiérarchie est portée par la taille et
+          // la graisse, pas par un gris supplémentaire.
+          dim: '#8ba3a1',
         },
         // filets et séparateurs
         line: {

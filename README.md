@@ -43,10 +43,15 @@ Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueu
 
 Détail de chaque écran : [docs/MODE-EMPLOI.md](docs/MODE-EMPLOI.md).
 
-Le code est couvert par **159 tests** : 143 tests unitaires sur le moteur de calcul (les exemples
-chiffrés du guide France Travail), et 16 scénarios de bout en bout qui pilotent le build de
+Le code est couvert par **171 tests** : 149 tests unitaires sur le moteur de calcul (les exemples
+chiffrés du guide France Travail), et 22 scénarios de bout en bout qui pilotent le build de
 production comme un utilisateur — sur ordinateur et sur téléphone. La CI les exécute à chaque push,
 et rien n'est publié sur GitHub Pages si l'un échoue.
+
+L'accessibilité n'est pas une intention mais un contrôle : chaque écran passe sous **axe-core**
+à chaque build, et les contrastes du thème sont calculés et verrouillés par un test (4,5:1 sur
+tous les fonds, halo lumineux compris). Sur téléphone, l'application suit les cinq destinations
+principales depuis une barre basse, et chaque action destructive demande confirmation.
 
 ## Les montants utilisés
 

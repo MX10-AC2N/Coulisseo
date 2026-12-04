@@ -43,13 +43,13 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: ['**/parcours.spec.ts', '**/saisie.spec.ts'],
+      testMatch: ['**/parcours.spec.ts', '**/saisie.spec.ts', '**/accessibilite.spec.ts'],
     },
     // Téléphone : la saisie doit rester possible sans défilement horizontal.
     {
       name: 'mobile',
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
-      testMatch: ['**/mobile.spec.ts'],
+      testMatch: ['**/mobile.spec.ts', '**/accessibilite.spec.ts'],
     },
   ],
   webServer: {
