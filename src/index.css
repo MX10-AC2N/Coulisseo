@@ -16,9 +16,9 @@
     font-feature-settings: 'tnum' 1, 'ss01' 1, 'cv05' 1;
     /* halo ambiant : deux nappes de lumière très diffuses sur le fond profond */
     background-image:
-      radial-gradient(1100px 620px at 8% -12%, rgb(42 125 114 / 0.32), transparent 62%),
-      radial-gradient(900px 520px at 92% -6%, rgb(163 204 79 / 0.14), transparent 58%),
-      radial-gradient(800px 800px at 50% 110%, rgb(28 74 70 / 0.22), transparent 65%);
+      radial-gradient(1100px 620px at 8% -12%, rgb(42 125 114 / 0.22), transparent 62%),
+      radial-gradient(900px 520px at 92% -6%, rgb(163 204 79 / 0.1), transparent 58%),
+      radial-gradient(800px 800px at 50% 110%, rgb(28 74 70 / 0.16), transparent 65%);
     background-attachment: fixed;
     background-repeat: no-repeat;
     min-height: 100vh;
@@ -59,6 +59,15 @@
     outline-offset: 2px;
   }
 
+  /* pas de zoom ni de délai sur les éléments tactiles */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
   h1,
   h2,
   h3 {
@@ -69,7 +78,7 @@
 @layer components {
   .input {
     @apply w-full rounded-2xl border border-line-strong bg-surface-inset px-3.5 py-2.5 text-sm text-ink transition
-      placeholder:text-ink-dim focus:border-lime-500/60 focus:bg-surface-muted focus:outline-none focus:ring-4 focus:ring-lime-500/15;
+      placeholder:text-ink-faint focus:border-lime-500/60 focus:bg-surface-muted focus:outline-none focus:ring-4 focus:ring-lime-500/15;
   }
   .input-sm {
     @apply w-full rounded-xl border border-transparent bg-surface-muted px-2.5 py-1.5 text-sm text-ink transition
@@ -127,6 +136,26 @@
   }
   .tbl tbody tr:hover {
     @apply bg-surface-muted;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Téléphone : cibles tactiles d'au moins 44 px de haut (WCAG 2.5.8    */
+/* demande 24 px ; Apple et Google recommandent 44 px). La grille      */
+/* dense n'existe qu'au-dessus de lg : sur téléphone, les contrats     */
+/* sont en cartes.                                                      */
+/* ------------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  .btn,
+  .input,
+  .input-sm,
+  select {
+    min-height: 44px;
+  }
+
+  .btn-icon {
+    min-height: 44px;
+    min-width: 44px;
   }
 }
 

@@ -20,6 +20,7 @@ const ActionsPage = lazy(() => import('./pages/ActionsPage'));
 const ComparateurPage = lazy(() => import('./pages/ComparateurPage'));
 
 import Navigation from './components/Navigation';
+import BarreMobile from './components/BarreMobile';
 import ImportExportBar from './components/ImportExportBar';
 import { Badge, eur, nb } from './components/ui';
 import { Marque } from './components/Logo';
@@ -130,7 +131,7 @@ function Shell() {
           <Resume />
           <ImportExportBar />
           <BoutonInstaller />
-          <p className="px-3 text-[11px] text-ink-dim">Mise à jour le {formatDateFR(__DATE_MAJ__)}</p>
+          <p className="px-3 text-[11px] text-ink-faint">Mise à jour le {formatDateFR(__DATE_MAJ__)}</p>
           <p className="px-3 text-[11px] leading-snug text-ink-faint">
             Vos données restent dans ce navigateur. Exportez-les pour les garder.
           </p>
@@ -147,10 +148,9 @@ function Shell() {
             <ImportExportBar compact />
           </div>
         </div>
-        <Navigation variant="top" />
       </header>
 
-      <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-10 lg:pb-10">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6 hidden lg:block">
             <Etat />
@@ -187,6 +187,9 @@ function Shell() {
           </footer>
         </div>
       </main>
+
+      {/* Navigation basse : sur téléphone, la barre latérale est hors d'atteinte. */}
+      <BarreMobile />
     </div>
   );
 }
