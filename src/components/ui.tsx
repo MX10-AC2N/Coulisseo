@@ -379,13 +379,22 @@ export function Segmented<T extends string | boolean>({
   value,
   options,
   onChange,
+  id,
+  'aria-labelledby': labelledBy,
 }: {
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
+  id?: string;
+  'aria-labelledby'?: string;
 }) {
   return (
-    <div className="inline-flex max-w-full flex-wrap rounded-full border border-line-soft bg-surface-muted p-1">
+    <div
+      id={id}
+      role="group"
+      aria-labelledby={labelledBy}
+      className="inline-flex max-w-full flex-wrap rounded-full border border-line-soft bg-surface-muted p-1"
+    >
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -405,12 +414,13 @@ export function Segmented<T extends string | boolean>({
 /**
  * Libellé de formulaire.
  *
- * Le libellé est un vrai `<label>` qui enveloppe le champ : l'association
- * est donc implicite et le champ porte un nom accessible correct pour les
- * lecteurs d'écran. `aria-label` écarte le texte du bouton d'aide (noté
- * « Explication ») du nom accessible, qui resterait sinon parasite.
+ * Le champ est nommé par `aria-labelledby` : son nom accessible est le texte
+ * du libellé, sans le jargon du bouton d'aide (noté « Explication »)
+ * ni l'unité affichée à côté du champ. Le bouton d'aide est placé hors du
+ * `<label>` : placé dedans, il en deviendrait le contrôle, et le champ
+ * n'aurait plus de nom accessible.
  *
- * L'indication (`hint`) reste hors du `<label>` : elle ne doit pas
+ * L'indication (`hint`) reste hors du libellé : elle ne doit pas
  * s'ajouter au nom accessible du champ.
  */
 export const Field: React.FC<{ label: string; hint?: React.ReactNode; aide?: TermeGlossaire; children: React.ReactNode; className?: string }> = ({
@@ -419,22 +429,45 @@ export const Field: React.FC<{ label: string; hint?: React.ReactNode; aide?: Ter
   aide,
   children,
   className = '',
-}) => (
-  <div className={`block ${className}`}>
-    <label className="block text-sm font-medium text-ink-muted">
-      <span className="mb-1.5 flex items-center gap-1.5">
-        {label}
+}) => {
+  // Deux identifiants : l'un pour le libelle visible, l'autre pour le champ.
+  // Le champ est nomme par `aria-labelledby` : le texte du libelle est alors
+  // son nom accessible, sans le jargon du bouton d'aide ni l'unite affichee.
+  const idLabel = useId();
+  const idChamp = useId();
+  const enfant = React.isValidElement(children)
+    ? React.cloneElement(children as React.ReactElement<{ id?: string; 'aria-labelledby'?: string }>, {
+        id: idChamp,
+        'aria-labelledby': idLabel,
+      })
+    : children;
+  return (
+    <div className={`block ${className}`}>
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <label htmlFor={idChamp} id={idLabel} className="text-sm font-medium text-ink-muted">
+          {label}
+        </label>
         {aide && <Aide terme={aide} />}
-      </span>
-      {children}
-    </label>
-    {hint && <span className="mt-1.5 block text-xs leading-relaxed text-ink-faint">{hint}</span>}
-  </div>
-);
+      </div>
+      <div className="font-medium">{enfant}</div>
+      {hint && <span className="mt-1.5 block text-xs leading-relaxed text-ink-faint">{hint}</span>}
+    </div>
+  );
+};
 
-export const InputSuffix: React.FC<{ suffix: string; children: React.ReactNode }> = ({ suffix, children }) => (
+export const InputSuffix: React.FC<{
+  suffix: string;
+  children: React.ReactNode;
+  id?: string;
+  'aria-labelledby'?: string;
+}> = ({ suffix, children, id, 'aria-labelledby': labelledBy }) => (
   <div className="relative">
-    {children}
+    {React.isValidElement(children)
+      ? React.cloneElement(children as React.ReactElement<{ id?: string; 'aria-labelledby'?: string }>, {
+          id,
+          'aria-labelledby': labelledBy,
+        })
+      : children}
     <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-ink-faint">{suffix}</span>
   </div>
 );
