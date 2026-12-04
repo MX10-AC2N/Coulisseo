@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
 import type { Annexe, Contrat, TypeContrat } from '../lib/calculs';
 import { defaultNotifications, reconcilier, TYPES_ACTION, type ActionItem, type NotificationsData } from '../lib/actions';
+import DialogueConfirmation from '../components/DialogueConfirmation';
 
 const TYPES: TypeContrat[] = ['Cachet', 'Heures', 'Enseignement', 'RegimeGeneral', 'NonSalarie', 'Arret', 'Formation'];
 
@@ -471,9 +472,9 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
   const viderExemple = () => setData({ ...defaultData, contrats: [] });
   const chargerExemple = () => setData(exempleData());
 
-  const resetData = () => {
-    if (confirm('Effacer toutes les données saisies ?')) setData({ ...defaultData, contrats: [] });
-  };
+  // Réinitialisation : confirmation explicite, dans un dialogue accessible.
+  const [confirmerEffacement, setConfirmerEffacement] = useState(false);
+  const resetData = () => setConfirmerEffacement(true);
 
   const exportData = () => {
     const dataStr = JSON.stringify(data, null, 2);
@@ -553,5 +554,21 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
 
   const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, importData, addContrats, addAction, updateAction, removeAction, toggleAction, syncActions, setNotifications };
 
-  return <IntermittenceContext.Provider value={value}>{children}</IntermittenceContext.Provider>;
+  return (
+    <IntermittenceContext.Provider value={value}>
+      {children}
+      {confirmerEffacement && (
+        <DialogueConfirmation
+          titre="Effacer toutes les données ?"
+          message="Vos contrats, vos paramètres et votre historique seront supprimés. Cette action est définitive."
+          libelleConfirmer="Effacer"
+          onConfirmer={() => {
+            setConfirmerEffacement(false);
+            setData({ ...defaultData, contrats: [] });
+          }}
+          onAnnuler={() => setConfirmerEffacement(false)}
+        />
+      )}
+    </IntermittenceContext.Provider>
+  );
 };
