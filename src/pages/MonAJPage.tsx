@@ -3,7 +3,8 @@ import { useIntermittence } from '../context/IntermittenceContext';
 import { useSimulation } from '../hooks/useSimulation';
 import { CalendarDays, FileCheck, Scissors, Receipt } from 'lucide-react';
 import { Card, Field, Segmented, InputSuffix, PageHeader, Badge, eur, nb } from '../components/ui';
-import { AJ_MIN, formatDateFR, repartitionFranchiseSalaires } from '../lib/calculs';
+import { AJ_MIN, calculAJ, formatDateFR, repartitionFranchiseSalaires } from '../lib/calculs';
+import { confusionNet, netAttenduPourBrut, praIncomplet } from '../lib/notification';
 
 const MonAJPage: React.FC = () => {
   const { data, updateField } = useIntermittence();
@@ -14,6 +15,24 @@ const MonAJPage: React.FC = () => {
   const affFranchise = sim.affOuverture ?? aff;
   const joursFranchiseCPaEstimes = affFranchise.joursTravailAEM <= 0;
   const joursFranchiseCP = joursFranchiseCPaEstimes ? affFranchise.joursTravail : affFranchise.joursTravailAEM;
+
+  // L'AJ du droit en cours, recalculée sur les contrats qui l'ont ouvert :
+  // c'est la référence pour dire si le montant saisi est le net ou le brut.
+  const affOuverture = sim.affOuverture;
+  const ajOuverture = affOuverture && affOuverture.eligible ? calculAJ(data.annexe, affOuverture.sr, affOuverture.nht).aj : 0;
+  // Le net que France Travail annonce sur la notification, recalculé sur la
+  // période qui a ouvert le droit : sert à reconnaître le montant saisi.
+  const netAttendu = affOuverture
+    ? netAttenduPourBrut(data.annexe, affOuverture.sr, affOuverture.nht, (parseFloat(data.tauxCSG) || 6.2) / 100)
+    : 0;
+  // L'AJ à laquelle la notification doit se comparer : celle du droit en cours
+  // quand elle est ouverte, sinon celle du droit en préparation.
+  const ajComparee = affOuverture && affOuverture.eligible ? ajOuverture : ajCalculee.aj;
+  const montantSaisi = parseFloat(String(data.ajBruteNotifiee).replace(',', '.')) || 0;
+  const netSaisi = confusionNet(montantSaisi, ajOuverture, netAttendu);
+  // La franchise CP se mesure sur la période qui a ouvert le droit : si
+  // aucun contrat de cette période n'est saisi, elle est sous-estimée.
+  const praManquante = praIncomplet(data.contrats, affOuverture?.periode ?? null);
 
   return (
     <div className="space-y-6">
@@ -97,11 +116,29 @@ const MonAJPage: React.FC = () => {
             aide="aj"
             label="AJ brute de votre notification"
             hint={
-              sim.sourceAJ === 'notifiee' ? (
+              netSaisi ? (
+                <span className="text-amber-200">
+                  Vous avez saisi le montant <b>net</b> de la notification ({eur(montantSaisi)}). L'application attend le montant{' '}
+                  <b>brut</b> : {eur(ajOuverture)}.{' '}
+                  <button
+                    type="button"
+                    className="font-semibold text-lime-300 underline underline-offset-2"
+                    onClick={() => updateField('ajBruteNotifiee', ajOuverture.toFixed(2))}
+                  >
+                    Corriger
+                  </button>
+                </span>
+              ) : sim.sourceAJ === 'notifiee' ? (
                 <>
-                  Utilisée pour le suivi mensuel. Recalculée sur vos contrats actuels : <b>{eur(ajCalculee.aj)}</b> (
-                  {ajCalculee.aj - sim.ajBrute >= 0 ? '+' : ''}
-                  {eur(ajCalculee.aj - sim.ajBrute)}).
+                  Utilisée pour le suivi mensuel. Recalculée sur{' '}
+                  {affOuverture?.eligible ? 'les contrats qui ont ouvert votre droit' : 'vos contrats actuels'} :{' '}
+                  <b>{eur(ajComparee)}</b> ({ajComparee - sim.ajBrute >= 0 ? '+' : ''}
+                  {eur(ajComparee - sim.ajBrute)}).
+                </>
+              ) : ajOuverture > 0 ? (
+                <>
+                  Facultatif. Votre notification indique l'allocation <b>nette</b> ({eur(netAttendu)}) : laissez vide, l'application
+                  calcule le brut ({eur(ajOuverture)}) à partir de vos contrats.
                 </>
               ) : (
                 'Facultatif. Vide = AJ calculée sur vos contrats.'
@@ -174,6 +211,15 @@ const MonAJPage: React.FC = () => {
             <p className="mb-4 rounded-2xl bg-amber-400/12 p-3 text-xs text-amber-200">
               Les contrats qui ont ouvert votre droit (avant le {formatDateFR(sim.affOuverture.periode.fin)}) ne sont pas saisis : les franchises ne peuvent pas être
               calculées. Saisissez ces contrats, ou passez en « Notification » et recopiez les franchises de votre courrier France Travail.
+            </p>
+          )}
+          {praManquante && affOuverture && (
+            <p className="mb-4 rounded-2xl bg-amber-400/12 p-3 text-xs leading-relaxed text-amber-200">
+              <b>Période d'ouverture incomplète.</b> Vous n'avez saisi aucun contrat avant le{' '}
+              {formatDateFR(affOuverture.periode.debut)}. La franchise congés payés se calcule sur les jours travaillés de la
+              période du {formatDateFR(affOuverture.periode.debut)} au {formatDateFR(affOuverture.periode.fin)} — celle qui a
+              ouvert votre droit. Sans ces contrats, la franchise est sous-estimée, et le mois affiche plus de jours d'ARE que
+              France Travail n'en verse. Saisissez-les, ou passez les franchises en « Notification ».
             </p>
           )}
           {data.franchisesAuto ? (

@@ -106,6 +106,7 @@ const CarteContrat: React.FC<{
             onChange={(e) => updateContrat(c.id, 'type', e.target.value as TypeContrat)}
             className="input-sm mt-1"
             title={t.aide}
+            aria-label="Type de contrat"
           >
             {GROUPES.map((gr) => (
               <optgroup key={gr} label={gr}>
