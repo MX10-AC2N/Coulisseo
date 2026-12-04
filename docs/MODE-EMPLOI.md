@@ -64,6 +64,12 @@ La page **Contrats** s'adapte à l'écran : sur un téléphone, chaque contrat e
 (champs empilés et étiquetés) au lieu de la grille à neuf colonnes, qui dépasserait de plus de
 500 px la largeur de l'écran. Tout se saisit de la même façon ; seule la présentation change.
 
+En bas de l'écran, une **barre de navigation** donne accès aux quatre écrans principaux (Accueil,
+Contrats, Suivi, Droit). Le bouton **Plus** ouvre un tiroir avec les autres pages, regroupées
+comme dans la barre latérale du poste de travail. Sur les tableaux trop larges pour l'écran
+(suivi mensuel, historique), un message invite à les faire glisser : toutes les colonnes
+restent accessibles.
+
 ### Coller une période d'activité
 
 Pour éviter de ressaisir contrat par contrat, la page **Contrats** propose de **coller une période
@@ -76,6 +82,12 @@ contrats**. Les lignes non comprises sont listées à part, et une ligne ambigu�
 
 L'analyse est volontairement prudente : elle ne devine pas. Une ligne ambiguë est signalée plutôt
 que devinée, et rien n'est ajouté sans votre validation.
+
+### Confirmer une action destructive
+
+Effacer toutes les données ou clôturer le droit en cours demande une **confirmation explicite**,
+dans une boîte de dialogue qui s'ouvre sur l'action. La touche **Échap** ou le bouton **Annuler**
+renvoient en arrière ; le focus revient toujours sur le bouton qui a ouvert la boîte.
 
 ### Exporter et réimporter
 

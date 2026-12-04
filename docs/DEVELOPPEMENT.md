@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| React 18 + TypeScript (strict) | interface |
+| React 19 + TypeScript (strict) | interface |
 | Vite 4 | build et serveur de développement |
 | Tailwind CSS 3 | thème sombre (jetons sémantiques dans `tailwind.config.js`) |
 | Vitest | tests |
@@ -25,8 +25,8 @@ npm run dev       # http://localhost:3000
 |---|---|
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | les 143 tests unitaires (vitest) |
-| `npm run test:e2e` | les 16 scénarios de bout en bout (Playwright) |
+| `npm test` | les 149 tests unitaires (vitest) |
+| `npm run test:e2e` | les 22 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
 | `npm run test:e2e:ui` | les scénarios en mode interactif (mise au point) |
@@ -47,8 +47,9 @@ src/
 │   ├── importActivite.ts lecture d'une période d'activité collée
 │   └── retraite.ts       trimestres de retraite
 ├── pages/        un écran par route (chargées à la demande)
-├── components/   design system (ui.tsx), navigation, marque, palette ⌘K, rappels,
-│                 installation PWA, bandeau de mise à jour
+├── components/   design system (ui.tsx), navigation (barre latérale, barre basse),
+│                 dialogues de confirmation, tableaux défilants, marque, palette ⌘K,
+│                 rappels, installation PWA, bandeau de mise à jour
 ├── hooks/        useSimulation, useSituation (recommandations + actions générées)
 ├── context/      état global et format de sauvegarde (v4, migration v1/v2/v3)
 └── lib/*.test.ts les tests, à côté du code qu'ils couvrent
@@ -64,7 +65,8 @@ l'utilisateur, sur le build de production.
 |---|---|
 | `e2e/parcours.spec.ts` | chargement sans erreur console, navigation, recherche ⌘K, actions cochées, export JSON, dossier imprimable, lien d'évitement |
 | `e2e/saisie.spec.ts` | saisie d'un contrat, import d'une période d'activité, ligne non comprise, comparateur de scénarios |
-| `e2e/mobile.spec.ts` | sur téléphone : pas de débordement horizontal, saisie complète à l'écran, cartes à la place de la grille |
+| `e2e/mobile.spec.ts` | sur téléphone : pas de débordement horizontal, saisie complète à l'écran, cartes à la place de la grille, barre de navigation basse et tiroir « Plus » |
+| `e2e/accessibilite.spec.ts` | contrôle automatique (axe-core) de tous les écrans : aucune violation sérieuse ou critique |
 
 Ils se lancent avec `npm run test:e2e`. Playwright construit le site et lance lui-même le
 serveur : `npm run test:e2e:ui` ouvre l'interface interactive, avec les traces et les captures
@@ -81,6 +83,27 @@ E2E_BASE_URL=https://mx10-ac2n.github.io/Coulisseo/ npm run test:e2e
 ```
 
 Un échec produit une trace, une capture d'écran et une vidéo, conservés dans `test-results/`.
+
+## Accessibilité
+
+Deux garde-fous automatiques, tous deux bloquants en CI :
+
+| Contrôle | Ce qu'il vérifie | Où |
+|---|---|---|
+| `npm test` | le **contraste** des textes : chaque niveau de gris du thème doit tenir 4,5:1 sur tous les fonds, halo lumineux compris | `src/lib/contraste.test.ts` |
+| `npm run test:e2e` | l'**arborescence ARIA** : nom accessible de chaque champ, listes de définitions, dialogues, regions live | `e2e/accessibilite.spec.ts` (axe-core) |
+
+Le contraste est calculé, pas estimé : `contraste.test.ts` relit la palette dans
+`tailwind.config.js`, reconstitue les surfaces translucides posées sur le fond de page, et
+échoue si un texte passe sous 4,5:1. Modifier une couleur sans vérifier ce test casserait la CI.
+
+axe-core passe en revue les quinze écrans à chaque exécution de la suite. Les contrôles
+« à vérifier » (contraste sur fond dégradé, qu'axe ne peut pas calculer) sont signalés dans le
+journal sans bloquer : c'est le test de contraste qui fait foi.
+
+Les règles suivies : un champ a toujours un libellé (visible ou `aria-label`), une action
+destructive passe par un dialogue (jamais `window.confirm`), un message qui apparaît est
+annoncé (`role="status"`), et les cibles tactiles font au moins 44 px sur téléphone.
 
 ## Les règles du projet
 
