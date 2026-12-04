@@ -33,13 +33,24 @@ source du dépôt — une page blanche.
 
 ## Publier une version
 
-```bash
-npm run check                  # comme la CI
-npm version minor              # 2.1.0
-git push --follow-tags         # déclenche « Publication — version »
-```
+Deux entrées possibles :
 
-Le tag `v*` crée une **GitHub Release** avec le site construit en archive.
+- **par un tag** (le plus simple) :
+
+  ```bash
+  npm run check                  # comme la CI
+  npm version minor              # 2.1.0
+  git push --follow-tags         # déclenche « Publication — version »
+  ```
+
+- **depuis l'onglet Actions** : *Publication — version* ▸ *Run workflow* ▸ champ « version »
+  (ex. `v2.1.0`). Le workflow crée alors le tag lui-même, sur le commit de la branche
+  choisie — pratique quand on publie depuis l'interface, sans terminal.
+
+Dans les deux cas, la version publie le site construit en archive, avec la **GitHub Release**
+associée. Le workflow rejoue les tests avant de construire (`npm run check`) : une version ne
+part jamais si un test échoue. Rejouer le workflow ne casse rien non plus : si la version existe
+déjà, l'archive est remplacéee au lieu d'échouer.
 
 ## Les workflows
 
