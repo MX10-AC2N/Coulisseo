@@ -43,8 +43,13 @@ Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueu
 
 Détail de chaque écran : [docs/MODE-EMPLOI.md](docs/MODE-EMPLOI.md).
 
-Le code est couvert par **171 tests** : 149 tests unitaires sur le moteur de calcul (les exemples
-chiffrés du guide France Travail), et 22 scénarios de bout en bout qui pilotent le build de
+Votre **notification France Travail** est confrontée à vos contrats : l'application y repère le
+montant **net** (et non brut) annoncé par France Travail, et signale quand les contrats de la
+période qui a ouvert votre droit manquent — la franchise congés payés est alors
+sous-estimée, et le mois annonce plus de jours d'ARE qu'il n'en sera versés.
+
+Le code est couvert par **178 tests** : 152 tests unitaires sur le moteur de calcul (les exemples
+chiffrés du guide France Travail), et 26 scénarios de bout en bout qui pilotent le build de
 production comme un utilisateur — sur ordinateur et sur téléphone. La CI les exécute à chaque push,
 et rien n'est publié sur GitHub Pages si l'un échoue.
 
