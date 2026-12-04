@@ -15,9 +15,22 @@ test.describe('parcours', () => {
 
     await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Tableau de bord');
     // Le résumé de la barre latérale : l'allocation journalière est affichée.
-    await expect(page.getByText('Allocation journalière', { exact: true })).toBeVisible();
+    await expect(page.getByRole('complementary').getByText('Allocation journalière', { exact: true })).toBeVisible();
 
     expect(erreurs).toEqual([]);
+  });
+
+  test('effacer les données demande confirmation', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    // La barre latérale porte « Réinitialiser ».
+    await page.getByRole('complementary').getByRole('button', { name: 'Réinitialiser' }).click();
+    const dialogue = page.getByRole('dialog', { name: 'Effacer toutes les données ?' });
+    await expect(dialogue).toBeVisible();
+
+    // Échap referme le dialogue sans rien effacer.
+    await page.keyboard.press('Escape');
+    await expect(dialogue).toBeHidden();
   });
 
   test('la navigation mène aux écrans principaux', async ({ page }) => {

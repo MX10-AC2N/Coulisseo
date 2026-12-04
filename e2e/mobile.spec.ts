@@ -23,9 +23,27 @@ test.describe('téléphone', () => {
     expect(debordement).toBe(0);
   });
 
+  test('le tableau de bord ne déborde pas horizontalement', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    // Un enfant au contenu large élargissait la piste de la grille et
+    // poussait la barre basse hors de l'écran.
+    const debordement = await page.evaluate(() => {
+      const largeur = document.documentElement.clientWidth;
+      const tropLarge = Array.from(document.querySelectorAll<HTMLElement>('main *')).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.right > largeur + 1;
+      }).length;
+      return { tropLarge, largeur };
+    });
+    expect(debordement.tropLarge).toBe(0);
+    expect(debordement.largeur).toBeLessThanOrEqual(390);
+  });
+
   test('un contrat se saisit entièrement à l’écran', async ({ page }) => {
     await repartirDeZero(page);
-    await page.getByRole('link', { name: 'Contrats', exact: true }).click();
+    // Sur téléphone, la navigation passe par la barre basse.
+    await page.getByTestId('barre-mobile').getByRole('link', { name: 'Contrats' }).click();
     await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Contrats');
 
     await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
@@ -52,6 +70,28 @@ test.describe('téléphone', () => {
     await volume.fill('120');
     await expect(volume).toHaveValue('120');
     await expect(carte.getByText(/\d[\d,.]* h/)).toBeVisible();
+  });
+
+  test('la barre basse mène aux écrans principaux et à toutes les pages', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    // La barre basse est présente sur téléphone, avec ses quatre destinations.
+    const barre = page.getByTestId('barre-mobile');
+    await expect(barre).toBeVisible();
+    await expect(barre.getByRole('link', { name: 'Accueil' })).toBeVisible();
+    await expect(barre.getByRole('link', { name: 'Contrats' })).toBeVisible();
+    await expect(barre.getByRole('link', { name: 'Suivi' })).toBeVisible();
+    await expect(barre.getByRole('link', { name: 'Droit' })).toBeVisible();
+
+    // Le tiroir « Plus » donne accès aux autres pages.
+    await barre.getByRole('button', { name: 'Plus' }).click();
+    const tiroir = page.getByRole('dialog', { name: 'Autres pages' });
+    await expect(tiroir).toBeVisible();
+    await expect(tiroir.getByRole('link', { name: 'Réexamen' })).toBeVisible();
+
+    await tiroir.getByRole('link', { name: 'Réexamen' }).click();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Réexamen');
+    await expect(tiroir).toBeHidden();
   });
 
   test('le tableau dense laisse la place aux cartes', async ({ page }) => {
