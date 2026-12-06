@@ -9,7 +9,7 @@ import { attendreApp, repartirDeZero } from './aide';
  */
 
 const RELEVE = [
-  '01/03/2026 - 15/03/2026 | Chez Théâtre ABC | 35 heures | brut 1 250,00 €',
+  '01/03/2026 - 15/03/2026 | Chez Théâtre ABC | 35 heures | 12 jours travaillés | brut 1 250,00 €',
   '10/04/2026 - 20/04/2026 | Chez Production XYZ | 3 cachets | 600 €',
 ].join('\n');
 
@@ -60,6 +60,11 @@ test.describe('saisie', () => {
     // Les contrats sont bien dans la liste des contrats.
     await expect(page.locator('table input[value="Théâtre ABC"]')).toHaveCount(1);
     await expect(page.locator('table input[value="Production XYZ"]')).toHaveCount(1);
+
+    // Les jours de travail effectifs lus dans le relevé sont conservés :
+    // ils sont la base de la franchise congés payés.
+    const jours = page.locator('table input[aria-label="Jours de l’AEM du contrat Théâtre ABC"]');
+    await expect(jours).toHaveValue('12');
   });
 
   test('l’import ne devine pas : une ligne illisible est signalée', async ({ page }) => {
