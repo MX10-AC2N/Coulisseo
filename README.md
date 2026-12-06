@@ -39,7 +39,7 @@ Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueu
 | **Comparateur** | Deux contrats envisagés comparés côte à côte, et leur cumul : AJ du prochain droit, écart par jour, gain sur 12 mois. |
 | **Fiscalité** | Frais réels ou abattement, montants ARE à reporter, CESU et vigilance, calendrier des échéances — avec les cases de la déclaration. |
 | **Dossier** | Votre situation mise en page comme une feuille A4, prête à imprimer ou à exporter en PDF. |
-| **Données** | Tout est stocké dans votre navigateur. Exportez en JSON pour le sauvegarder, importez-le sur un autre poste. Collez un relevé de périodes d'activité pour pré-remplir vos contrats. |
+| **Données** | Tout est stocké dans votre navigateur. Exportez en JSON pour le sauvegarder, importez-le sur un autre poste. Collez un relevé de périodes d'activité pour pré-remplir vos contrats — jours de l’AEM compris. |
 
 Détail de chaque écran : [docs/MODE-EMPLOI.md](docs/MODE-EMPLOI.md).
 
@@ -48,7 +48,7 @@ montant **net** (et non brut) annoncé par France Travail, et signale quand les 
 période qui a ouvert votre droit manquent — la franchise congés payés est alors
 sous-estimée, et le mois annonce plus de jours d'ARE qu'il n'en sera versés.
 
-Le code est couvert par **178 tests** : 152 tests unitaires sur le moteur de calcul (les exemples
+Le code est couvert par **180 tests** : 154 tests unitaires sur le moteur de calcul (les exemples
 chiffrés du guide France Travail), et 26 scénarios de bout en bout qui pilotent le build de
 production comme un utilisateur — sur ordinateur et sur téléphone. La CI les exécute à chaque push,
 et rien n'est publié sur GitHub Pages si l'un échoue.
@@ -97,6 +97,7 @@ déclarer ».
 | [Sources](docs/SOURCES.md) | Toutes les sources officielles, avec la date de vérification |
 | [Développement](docs/DEVELOPPEMENT.md) | Stack, structure, tests, comment contribuer |
 | [Publication](docs/PUBLICATION.md) | GitHub Pages, versions, workflows, protection de `main` |
+| [Journal des versions](CHANGELOG.md) | Ce que chaque version apporte, et ce qui est en préparation |
 | [Description du dépôt](docs/DESCRIPTION-DEPOT.md) | Description, topics et réglages de l'interface GitHub |
 
 ## Licence et origine

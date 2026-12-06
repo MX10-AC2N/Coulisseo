@@ -1,0 +1,63 @@
+# Journal des versions
+
+Chaque tag `v*` déclenche le workflow *Publication — version* : le site est construit,
+archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
+
+## Non publié
+
+### Import d'activité : les jours de l'AEM sont lus
+
+- `src/lib/importActivite.ts` : le relevé collé est lu aussi pour les « jours de travail
+  effectifs » de l'AEM (« 20 jours travaillés », « jours AEM : 15 », « 12 j »).
+  Rien n'est deviné : sans nombre de jours dans la ligne, le champ reste vide et
+  l'application continue d'estimer les jours à partir des heures — en le signalant.
+- l'import transporte ces jours jusqu'aux contrats : la franchise congés payés se
+  calcule alors sur les jours de l'AEM (guide p. 13), et non sur une estimation à partir
+  des heures.
+- le tableau de relecture affiche une colonne « J. (AEM) ».
+
+## v2.1.0 — 2026-12-04
+
+Première version publiée de **Coulisseo**, le tableau de bord de l'intermittent du
+spectacle (annexes 8 et 10), fork applicatif de `SImulateurIntermittence`.
+
+### Ajouté
+
+- **Marque** : logo Coulisseo, favicon, icônes PWA, licence MIT, déclaration de l'origine.
+- **Écrans** : tableau de bord de pilotage, réexamen (projection sur 24 mois), comparateur
+  de scénarios, fiscalité complète (frais réels, abattement, CESU, calendrier),
+  dossier imprimable en A4, historique, actualisation, échéances, droits.
+- **Pensé-bête v4** : liste d'actions persistante, rappels du navigateur, recherche
+  globale ⌘K.
+- **Import d'activité** : une période d'activité collée est relue en contrats
+  proposés, à relire avant validation. L'analyse se fait dans le navigateur.
+- **PWA** : installation sur l'écran d'accueil, bandeau « nouvelle version ».
+- **Barèmes automatisés** : un workflow compare chaque semaine le code aux sources
+  officielles et ouvre une issue dès qu'une valeur change.
+- **Franchise congés payés** : la base est le nombre de **jours de travail effectifs
+  indiqués sur l'AEM**, pas un nombre de jours déduit des heures (guide p. 13).
+- **Notification France Travail** : le montant **net** annoncé par le courrier est reconnu
+  (et signalé), la période qui a ouvert le droit est vérifiée, le net rappelé quand le
+  champ est laissé vide.
+- **Téléphone** : les contrats passent en cartes, la barre basse remplace la barre
+  horizontale, les tableaux très larges gardent le défilement avec une indication.
+- **Accessibilité** : contrastes calculés et verrouillés par un test, scans axe-core de
+  tous les écrans en CI, nom accessible de chaque champ, dialogues de confirmation,
+  cibles tactiles d'au moins 44 px.
+
+### Corrigé
+
+- débordement horizontal du tableau de bord : la barre basse sortait de l'écran sur
+  téléphone ;
+- plafond d'AJ et deux alertes CodeQL (dont un vrai bug d'échappement dans le fichier
+  évenement `.ics`) ;
+- workflow de publication : identité git manquante (le tag ne pouvait pas être signé),
+  reprise idempotente d'une version déjà publiée.
+
+### Tests et documentation
+
+- **152 tests unitaires** sur le moteur de calcul, **26 scénarios de bout en bout**
+  (bureau et téléphone, dont deux scans axe-core), rejoués par la CI à chaque push ;
+- documentation décomposée en neuf documents (mode d'emploi, anticipation,
+  fiscalité, d\e9veloppement, publication, sources, résumés juridiques, protection de
+  `main`, description du dépôt).
