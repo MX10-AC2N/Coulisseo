@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { analyserActivite, parserBrut, parserDate, parserEmployeur, parserVolume } from './importActivite';
+import { analyserActivite, parserBrut, parserDate, parserEmployeur, parserJoursTravaille, parserVolume } from './importActivite';
 
 const RELEVE = `
 Période d'activité — Mon Employeur
@@ -65,5 +65,28 @@ describe('import d’une période d’activité', () => {
     const r = analyserActivite('Période d’activité\n01/03/2026 | Chez X | 10 h | 100 €');
     expect(r.lignes).toHaveLength(1);
     expect(r.ignores.some((i) => i.includes('Période'))).toBe(true);
+  });
+
+  it('lit les jours de travail effectifs de l’AEM', () => {
+    expect(parserJoursTravaille('20 jours travaillés')).toBe(20);
+    expect(parserJoursTravaille('93 jours de travail effectif')).toBe(93);
+    expect(parserJoursTravaille('jours AEM : 15')).toBe(15);
+    expect(parserJoursTravaille('12 j')).toBe(12);
+    // rien n’est deviné : sans nombre de jours, rien n’est lu
+    expect(parserJoursTravaille('35 heures | brut 1 250,00 €')).toBeUndefined();
+    // un mois n’est pas un nombre de jours
+    expect(parserJoursTravaille('6 juin 2026 | 8 heures')).toBeUndefined();
+  });
+
+  it('propose les jours de l’AEM quand le relevé les porte', () => {
+    const r = analyserActivite(
+      '01/03/2026 - 15/03/2026 | Chez Théâtre ABC | 35 heures | 12 jours travaillés | brut 1 250,00 €'
+    );
+    expect(r.lignes[0].joursTravaille).toBe(12);
+    expect(r.lignes[0].confiance).toBe('haute');
+
+    // une ligne sans jours : le champ reste vide, l’application estimera
+    const sans = analyserActivite('01/03/2026 | Chez Théâtre ABC | 35 heures | 1 250 €');
+    expect(sans.lignes[0].joursTravaille).toBeUndefined();
   });
 });

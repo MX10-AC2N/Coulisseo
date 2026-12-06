@@ -23,6 +23,13 @@ export interface LigneImportee {
   nombre: number;
   /** Salaire brut trouvé, sinon 0. */
   brut: number;
+  /**
+   * Jours de travail effectifs de l'AEM, si le relevé les mentionne.
+   *
+   * C'est cette valeur qui sert à la franchise congés payés (guide p. 13) :
+   * le relevé les porte souvent, l'application ne les déduit jamais.
+   */
+  joursTravaille?: number;
   /** Confiance de la lecture de la ligne. */
   confiance: 'haute' | 'moyenne';
   /** Ce qui n'a pas été compris (à relire). */
@@ -101,6 +108,44 @@ export function parserBrut(texte: string): number {
   return Number.isFinite(valeur) ? valeur : 0;
 }
 
+/**
+ * Jours de travail effectifs de l'AEM trouves dans la ligne.
+ *
+ * Le guide France Travail calcule la franchise congés payés sur les « jours de
+ * travail effectifs indiqués sur l'AEM » : 20 journées de 3 h comptent pour
+ * 20 jours, pas pour 7,5. Un relevé les porte sous des formulations
+ * variées, d'ou plusieurs motifs, du plus explicite au plus simple.
+ *
+ * Rien n'est deviné : une ligne sans nombre de jours renvoie `undefined`,
+ * et l'application estimera alors les jours à partir des heures (en le
+ * signalant).
+ */
+export function parserJoursTravaille(texte: string): number | undefined {
+  const t = texte.toLowerCase();
+
+  // 1. Formulation explicite : « 20 jours travaillés », « jours AEM : 20 »
+  const explicites = [
+    /(?:jours?\s+(?:de\s+)?(?:travail|travaillé|travaillés|effectif|effectifs)|j\.?\s*travaillé|j\.?\s*trav|jours?\s+aem)\s*[:=]?\s*(\d{1,3})/,
+    /(\d{1,3})\s*(?:jours?\s+(?:de\s+)?(?:travail|travaillé|travaillés|effectif|effectifs)|j\.?\s*trav)/,
+  ];
+  for (const re of explicites) {
+    const m = t.match(re);
+    if (m) {
+      const n = Number(m[1]);
+      if (n > 0 && n <= 366) return n;
+    }
+  }
+
+  // 2. Formulation simple : « 20 jours », « 20 j ».
+  //    Le mot doit suivre le nombre : « 6 juin » n'est pas un nombre de jours.
+  const m = t.match(/(\d{1,3})\s*(?:jours?\b|j\b)/);
+  if (m) {
+    const n = Number(m[1]);
+    if (n > 0 && n <= 366) return n;
+  }
+  return undefined;
+}
+
 /** Type d'activité d'après les mots de la ligne. */
 export function parserType(texte: string): TypeContrat | null {
   const t = texte.toLowerCase();
@@ -153,6 +198,7 @@ export function analyserActivite(texte: string): RapportImport {
     const typeExplicite = parserType(ligne);
     const brut = parserBrut(ligne);
     const employeur = parserEmployeur(ligne);
+    const joursTravaille = parserJoursTravaille(ligne);
 
     if (!volume) {
       ignores.push(ligne);
@@ -171,6 +217,7 @@ export function analyserActivite(texte: string): RapportImport {
       type: typeExplicite ?? volume.type,
       nombre: volume.nombre,
       brut,
+      joursTravaille,
       confiance: notes.length === 0 ? 'haute' : 'moyenne',
       note: notes.length ? notes.join(' · ') : undefined,
     });
