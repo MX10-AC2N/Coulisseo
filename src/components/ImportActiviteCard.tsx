@@ -5,7 +5,7 @@ import { analyserActivite, type LigneImportee } from '../lib/importActivite';
 import { Badge, Card, Notice } from '../components/ui';
 import { formatDateFR } from '../lib/calculs';
 
-const EXEMPLE = `01/03/2026 - 15/03/2026 | Chez Théâtre ABC | 35 heures | brut 1 250,00 €
+const EXEMPLE = `01/03/2026 - 15/03/2026 | Chez Théâtre ABC | 35 heures | 12 jours travaillés | brut 1 250,00 €
 10/04/2026 - 20/04/2026 | Chez Production XYZ | 3 cachets | 600 €`;
 
 /**
@@ -45,6 +45,7 @@ const ImportActiviteCard: React.FC = () => {
         type: l.type,
         nombre: l.nombre,
         brut: l.brut,
+        joursTravaille: l.joursTravaille,
       }))
     );
     setImporte(aAjouter.length);
@@ -55,6 +56,7 @@ const ImportActiviteCard: React.FC = () => {
       <p className="mb-3 text-sm text-ink-muted">
         Collez le texte d’un relevé de périodes d’activité, d’une attestation employeur ou d’un
         récapitulatif de paie : les contrats sont proposés, vous les relisez avant de les ajouter.
+        Les jours de travail effectifs de l’AEM sont lus eux aussi : ils servent à la franchise congés payés.
       </p>
 
       <textarea
@@ -96,6 +98,7 @@ const ImportActiviteCard: React.FC = () => {
                   <th className="py-2 pr-3 font-medium">Employeur</th>
                   <th className="py-2 pr-3 font-medium">Type</th>
                   <th className="py-2 pr-3 font-medium">Volume</th>
+                  <th className="py-2 pr-3 font-medium">J. (AEM)</th>
                   <th className="py-2 pr-3 font-medium">Brut</th>
                   <th className="py-2 pr-3 font-medium">Lecture</th>
                   <th className="py-2 font-medium">Ajouter</th>
@@ -108,6 +111,7 @@ const ImportActiviteCard: React.FC = () => {
                     <td className="py-2 pr-3 text-ink">{l.employeur}</td>
                     <td className="py-2 pr-3 text-ink-muted">{l.type}</td>
                     <td className="py-2 pr-3 text-ink-muted">{l.nombre}</td>
+                    <td className="py-2 pr-3 text-ink-muted">{l.joursTravaille ?? '—'}</td>
                     <td className="py-2 pr-3 text-ink-muted">{l.brut} €</td>
                     <td className="py-2 pr-3">
                       {l.note ? (
