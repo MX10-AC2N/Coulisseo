@@ -25,7 +25,7 @@ npm run dev       # http://localhost:3000
 |---|---|
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | les 152 tests unitaires (vitest) |
+| `npm test` | les 154 tests unitaires (vitest) |
 | `npm run test:e2e` | les 26 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
@@ -53,6 +53,7 @@ src/
 ├── hooks/        useSimulation, useSituation (recommandations + actions générées)
 ├── context/      état global et format de sauvegarde (v4, migration v1/v2/v3)
 └── lib/*.test.ts les tests, à côté du code qu'ils couvrent
+CHANGELOG.md   ce que chaque version apporte
 ```
 
 ## Les tests de bout en bout

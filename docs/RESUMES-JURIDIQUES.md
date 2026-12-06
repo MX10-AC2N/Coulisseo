@@ -2,7 +2,7 @@
 
 Les règles appliquées par le moteur, ligne par ligne. Toute la logique est dans
 [`src/lib`](../src/lib) (`calculs.ts`, `droits.ts`, `retraite.ts`…), testée sur les exemples
-chiffrés du guide France Travail (**152 tests** : `npm test`).
+chiffrés du guide France Travail (**154 tests** : `npm test`).
 
 Ce document est la référence technique du calcul. Il ne remplace pas le guide officiel, et les
 montants restent indicatifs : **seule votre notification de France Travail fait foi**.

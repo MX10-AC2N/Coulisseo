@@ -78,7 +78,7 @@ automatique reste actif (voir ci-dessous).
 Même en option B, une erreur ne passe pas en production :
 
 1. **Le workflow *Déploiement — GitHub Pages* ne construit qu'après `npm run check`** — typage
-   TypeScript strict, les 152 tests, puis le build. Si un test échoue, **rien n'est publié** et le
+   TypeScript strict, les 154 tests, puis le build. Si un test échoue, **rien n'est publié** et le
    site en ligne reste la version saine précédente.
 2. **Le job *Vérifier le site en ligne*** contrôle la réponse HTTP du site publié après chaque
    déploiement : si le site ne répond pas ou si le titre n'est pas « Coulisseo », le workflow

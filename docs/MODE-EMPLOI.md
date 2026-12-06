@@ -76,9 +76,14 @@ Pour éviter de ressaisir contrat par contrat, la page **Contrats** propose de *
 d'activité** : un relevé de périodes d'activité, une attestation employeur, un récapitulatif de paie.
 
 Le texte est analysé **dans le navigateur** : chaque ligne reconnue est proposée dans un tableau
-(date, employeur, type, volume, brut). Vous cochez ce que vous retenez, puis **Ajouter à mes
+(date, employeur, type, volume, **jours (AEM)**, brut). Vous cochez ce que vous retenez, puis **Ajouter à mes
 contrats**. Les lignes non comprises sont listées à part, et une ligne ambiguë est marquée
 « à relire ».
+
+Les **jours de travail effectifs** de l’AEM sont lus eux aussi, s’ils écrivent dans le relevé
+(« 20 jours travaillés », « jours AEM : 15 », « 12 j ») : ils sont reportés sur le contrat, et la
+franchise congés payés se calcule alors dessus. Sans eux, l’application estime les jours à partir
+des heures — et le signale.
 
 L'analyse est volontairement prudente : elle ne devine pas. Une ligne ambiguë est signalée plutôt
 que devinée, et rien n'est ajouté sans votre validation.
