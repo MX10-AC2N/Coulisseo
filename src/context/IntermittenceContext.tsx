@@ -442,6 +442,9 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
           type: c.type ?? 'Heures',
           nombre: c.nombre ?? 0,
           brut: c.brut ?? 0,
+          // les jours de travail effectifs de l'AEM : la franchise congés payés
+          // s'en sert (guide p. 13), ils doivent survivre à l'import
+          joursTravaille: c.joursTravaille,
         })),
       ],
     }));
