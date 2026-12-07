@@ -5,6 +5,14 @@ archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
 
 ## Non publié
 
+### Suivi mensuel : des cartes sur téléphone
+
+- le tableau du détail mensuel compte treize colonnes : sur téléphone, chaque mois
+  devient une carte (net du mois, jours payés, ARE versée, puis le détail). Sur le poste de
+  travail, le tableau reste inchangé ; l'indicateur « faites glisser le tableau »
+  ne s'affiche plus sur téléphone.
+- le total des cartes est rappelé en tète de page (KPI) : rien n'est perdu.
+
 ### Import d'activité : les jours de l'AEM sont lus
 
 - `src/lib/importActivite.ts` : le relevé collé est lu aussi pour les « jours de travail

@@ -48,8 +48,8 @@ montant **net** (et non brut) annoncé par France Travail, et signale quand les 
 période qui a ouvert votre droit manquent — la franchise congés payés est alors
 sous-estimée, et le mois annonce plus de jours d'ARE qu'il n'en sera versés.
 
-Le code est couvert par **180 tests** : 154 tests unitaires sur le moteur de calcul (les exemples
-chiffrés du guide France Travail), et 26 scénarios de bout en bout qui pilotent le build de
+Le code est couvert par **181 tests** : 154 tests unitaires sur le moteur de calcul (les exemples
+chiffrés du guide France Travail), et 27 scénarios de bout en bout qui pilotent le build de
 production comme un utilisateur — sur ordinateur et sur téléphone. La CI les exécute à chaque push,
 et rien n'est publié sur GitHub Pages si l'un échoue.
 
