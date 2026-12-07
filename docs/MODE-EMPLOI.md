@@ -66,9 +66,12 @@ La page **Contrats** s'adapte à l'écran : sur un téléphone, chaque contrat e
 
 En bas de l'écran, une **barre de navigation** donne accès aux quatre écrans principaux (Accueil,
 Contrats, Suivi, Droit). Le bouton **Plus** ouvre un tiroir avec les autres pages, regroupées
-comme dans la barre latérale du poste de travail. Sur les tableaux trop larges pour l'écran
-(suivi mensuel, historique), un message invite à les faire glisser : toutes les colonnes
-restent accessibles.
+comme dans la barre latérale du poste de travail. Le **suivi mensuel** suit la même règle :
+ses treize colonnes deviennent, sur téléphone, une **carte par mois** — net du mois, jours payés
+et ARE versée en tête, le détail en dessous.
+
+Sur les tableaux qui restent trop larges (historique), un message invite à les faire glisser :
+toutes les colonnes restent accessibles.
 
 ### Coller une période d'activité
 

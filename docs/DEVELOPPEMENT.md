@@ -26,7 +26,7 @@ npm run dev       # http://localhost:3000
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | les 154 tests unitaires (vitest) |
-| `npm run test:e2e` | les 26 scénarios de bout en bout (Playwright) |
+| `npm run test:e2e` | les 27 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
 | `npm run test:e2e:ui` | les scénarios en mode interactif (mise au point) |
@@ -66,7 +66,7 @@ l'utilisateur, sur le build de production.
 |---|---|
 | `e2e/parcours.spec.ts` | chargement sans erreur console, navigation, recherche ⌘K, actions cochées, export JSON, dossier imprimable, lien d'évitement |
 | `e2e/saisie.spec.ts` | saisie d'un contrat, import d'une période d'activité, ligne non comprise, comparateur de scénarios |
-| `e2e/mobile.spec.ts` | sur téléphone : pas de débordement horizontal, saisie complète à l'écran, cartes à la place de la grille, barre de navigation basse et tiroir « Plus » |
+| `e2e/mobile.spec.ts` | sur téléphone : pas de débordement horizontal, saisie complète à l'écran, cartes à la place de la grille (contrats et suivi mensuel), barre de navigation basse et tiroir « Plus » |
 | `e2e/accessibilite.spec.ts` | contrôle automatique (axe-core) de tous les écrans : aucune violation sérieuse ou critique |
 | `e2e/notification.spec.ts` | relecture d'une notification France Travail : montant net détecté, franchise signalée quand la période d'ouverture manque, suivi conforme |
 
