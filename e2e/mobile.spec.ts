@@ -100,5 +100,10 @@ test.describe('téléphone', () => {
     // La grille reste présente pour le bureau, mais elle est masquée.
     await expect(page.locator('table').first()).toBeHidden();
     await expect(page.getByTestId('contrats-cartes')).toBeVisible();
+
+    // Le suivi mensuel, lui, a treize colonnes : elles deviennent des cartes.
+    await attendreApp(page, '/suivi-mensuel');
+    await expect(page.locator('table').first()).toBeHidden();
+    await expect(page.getByTestId('suivi-cartes')).toBeVisible();
   });
 });

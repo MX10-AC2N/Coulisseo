@@ -70,6 +70,15 @@ test.describe('parcours', () => {
     await expect(palette).toBeHidden();
   });
 
+  test('le suivi mensuel garde son tableau sur le bureau', async ({ page }) => {
+    await attendreApp(page, '/suivi-mensuel');
+
+    // Sur le poste de travail, le tableau reste : ce sont les cartes qui
+    // remplacent la grille sur telephone.
+    await expect(page.locator('table').first()).toBeVisible();
+    await expect(page.getByTestId('suivi-cartes')).toBeHidden();
+  });
+
   test('le bandeau d’exemple signale des données fictives', async ({ page }) => {
     // Le bandeau est affiché sur la page Synthèse.
     await attendreApp(page, '/synthese');
