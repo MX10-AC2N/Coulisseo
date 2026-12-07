@@ -4,10 +4,10 @@ import { MoveHorizontal } from 'lucide-react';
 /**
  * Tableau large sur téléphone.
  *
- * Certains tableaux ont treize colonnes (suivi mensuel) : les transformer en
- * cartes pour chacun serait long et pesant. On les laisse défiler, mais on
- * le dit, et on montre où le contenu continue : sans cela, l'utilisateur
- * croit que le tableau s'arrête.
+ * Certains tableaux restent trop larges (historique, detail des droits) : les
+ * transformer en cartes pour chacun serait long et pesant. On les laisse
+ * défiler, mais on le dit, et on montre où le contenu continue : sans cela,
+ * l'utilisateur croit que le tableau s'arrète.
  */
 const TableauDefilant: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <div className={className}>
