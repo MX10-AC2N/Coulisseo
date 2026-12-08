@@ -75,6 +75,13 @@ export interface IntermittenceData {
   historique: DroitPasse[];
   /** Données d'exemple fictives chargées au premier lancement. */
   exemple?: boolean;
+  /**
+   * Date du dernier export des données (JSON ou Excel), en ISO.
+   *
+   * Tout est stocké dans ce navigateur : un nettoyage du cache efface tout.
+   * Cette date permet de dire à l'utilisateur quand il a sauvegardé sa dernière fois.
+   */
+  dernierExport?: string;
   /** Profil pour l'onglet « Mes droits » (perte de l'intermittence, congés). */
   profil: {
     ancienneteAns: number;
@@ -108,6 +115,8 @@ interface IntermittenceContextProps {
   updateDroit: <K extends keyof DroitPasse>(id: string, field: K, value: DroitPasse[K]) => void;
   removeDroit: (id: string) => void;
   exportData: () => void;
+  /** Enregistre la date du dernier export (JSON ou Excel). */
+  marquerExport: () => void;
   importData: (jsonData: string) => void;
   /** Actions à faire (v4). */
   addAction: (a: Partial<ActionItem>) => void;
@@ -363,6 +372,8 @@ export function migrate(raw: unknown): IntermittenceData {
     contrats,
     historique,
     exemple: r.exemple === true,
+    // date du dernier export : facultative, elle se conserve telle quelle
+    dernierExport: typeof r.dernierExport === 'string' && !Number.isNaN(Date.parse(r.dernierExport)) ? r.dernierExport : undefined,
     profil: (() => {
       const p = (r.profil && typeof r.profil === 'object' ? r.profil : {}) as Record<string, unknown>;
       return {
@@ -440,6 +451,8 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
           dateFin: c.dateFin,
           employeur: c.employeur ?? '',
           type: c.type ?? 'Heures',
+          // l'annexe du contrat (activites mixtes) doit survivre a l'ajout
+          annexe: c.annexe,
           nombre: c.nombre ?? 0,
           brut: c.brut ?? 0,
           // les jours de travail effectifs de l'AEM : la franchise congés payés
@@ -479,8 +492,16 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
   const [confirmerEffacement, setConfirmerEffacement] = useState(false);
   const resetData = () => setConfirmerEffacement(true);
 
+  const marquerExport = () => {
+    const maintenant = new Date().toISOString();
+    setData((d) => ({ ...d, dernierExport: maintenant }));
+    return maintenant;
+  };
+
   const exportData = () => {
-    const dataStr = JSON.stringify(data, null, 2);
+    const maintenant = new Date().toISOString();
+    // le fichier exporte porte sa propre date : il dit quand la sauvegarde a ete faite
+    const dataStr = JSON.stringify({ ...data, dernierExport: maintenant }, null, 2);
     const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -488,6 +509,7 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
     a.download = 'simulation_intermittence.json';
     a.click();
     URL.revokeObjectURL(url);
+    setData((d) => ({ ...d, dernierExport: maintenant }));
   };
 
   const importData = (jsonData: string) => {
@@ -555,7 +577,7 @@ export const IntermittenceProvider: React.FC<{ children: ReactNode }> = ({ child
     setData((prev) => ({ ...prev, notifications: { ...prev.notifications, ...patch } }));
   };
 
-  const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, importData, addContrats, addAction, updateAction, removeAction, toggleAction, syncActions, setNotifications };
+  const value = { data, setData, updateField, updateContrat, addContrat, removeContrat, resetData, viderExemple, chargerExemple, addDroit, updateDroit, removeDroit, exportData, marquerExport, importData, addContrats, addAction, updateAction, removeAction, toggleAction, syncActions, setNotifications };
 
   return (
     <IntermittenceContext.Provider value={value}>
