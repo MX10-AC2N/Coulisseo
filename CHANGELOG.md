@@ -5,6 +5,34 @@ archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
 
 ## Non publié
 
+### Confiance et sauvegarde
+
+- **le détail des calculs se déplie** : « Comment l'AJ brute est calculée » (page *Mon droit*)
+  et « Comment c'est calculé » (page *Suivi mensuel*) montrent les étapes du calcul, repliées
+  par défaut. Les montants affichés (parts A, B et C de l'AJ, plancher et plafond, jours de
+  travail, jours non indemnisables, marge, franchises, ARE versée) sont ceux du moteur, pas une
+  paraphrase ;
+- **la date du dernier export** : la barre latérale dit quand les données ont été sauvegardées
+  pour la dernière fois — un export JSON comme un classeur Excel. Tant qu'aucune date
+  n'apparaît, les données ne sont que dans le navigateur ;
+- **hygiène du code** : la carte de suivi mensuel sort de la page
+  (`src/components/suivi/CarteMois.tsx`) ; le bouton d'aide du glossaire n'est plus placé dans le
+  bouton qui déplie le calcul (HTML invalide, et le nom accessible du pli prenait le mot
+  « Explication ») ;
+- **3 scénarios de bout en bout** nouveaux : le détail de l'AJ, l'explication du suivi mensuel et
+  l'indicateur de dernier export.
+
+### Saisie assistée et page Synthèse enfin atteignable
+
+- les **employeurs déjà saisis** sont proposés dans le champ *Employeur* (desktop et téléphone) ;
+- un **contrat se duplique en un clic** : employeur, type, volume, brut et jours d'AEM sont recopiés,
+  il ne reste qu'à ajuster les dates ;
+- les champs numériques de la page Contrats ouvrent le **pavé numérique** sur téléphone
+  (`inputMode="decimal"`) ;
+- la page **Synthèse** (le détail A + B + C de l'AJ) n'était joignable que par son URL : le tableau
+  de bord y conduit désormais par un lien « détail de l'AJ » ;
+- l'annexe d'un contrat survit à son ajout (import, duplication).
+
 ### Suivi mensuel : des cartes sur téléphone
 
 - le tableau du détail mensuel compte treize colonnes : sur téléphone, chaque mois
