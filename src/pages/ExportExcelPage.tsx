@@ -7,7 +7,7 @@ import { TYPES } from '../lib/typesContrat';
 import { heuresContrat, finContrat, formatDateFR } from '../lib/calculs';
 
 const ExportExcelPage: React.FC = () => {
-  const { data } = useIntermittence();
+  const { data, marquerExport } = useIntermittence();
   const sim = useSimulation();
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -175,6 +175,8 @@ const ExportExcelPage: React.FC = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
+      // le fichier Excel est une sauvegarde : on retient sa date
+      marquerExport();
     } catch (error) {
       console.error('Erreur lors de la génération Excel:', error);
       alert('Une erreur est survenue lors de la génération du fichier Excel.');

@@ -5,6 +5,7 @@ import { CalendarDays, FileCheck, Scissors, Receipt } from 'lucide-react';
 import { Card, Field, Segmented, InputSuffix, PageHeader, Badge, eur, nb } from '../components/ui';
 import { AJ_MIN, calculAJ, formatDateFR, repartitionFranchiseSalaires } from '../lib/calculs';
 import { confusionNet, netAttenduPourBrut, praIncomplet } from '../lib/notification';
+import DetailCalcul from '../components/DetailCalcul';
 
 const MonAJPage: React.FC = () => {
   const { data, updateField } = useIntermittence();
@@ -19,7 +20,8 @@ const MonAJPage: React.FC = () => {
   // L'AJ du droit en cours, recalculée sur les contrats qui l'ont ouvert :
   // c'est la référence pour dire si le montant saisi est le net ou le brut.
   const affOuverture = sim.affOuverture;
-  const ajOuverture = affOuverture && affOuverture.eligible ? calculAJ(data.annexe, affOuverture.sr, affOuverture.nht).aj : 0;
+  const detailAJ = affOuverture && affOuverture.eligible ? calculAJ(data.annexe, affOuverture.sr, affOuverture.nht) : null;
+  const ajOuverture = detailAJ ? detailAJ.aj : 0;
   // Le net que France Travail annonce sur la notification, recalculé sur la
   // période qui a ouvert le droit : sert à reconnaître le montant saisi.
   const netAttendu = affOuverture
@@ -289,6 +291,44 @@ const MonAJPage: React.FC = () => {
         </Card>
 
         <Card title="De l'AJ brute à ce qui est versé" aide="ajNette" icon={<Receipt className="h-4 w-4" />}>
+          {detailAJ && affOuverture && (
+            <DetailCalcul
+              titre="Comment l'AJ brute est calculée"
+              terme="abc"
+              className="mb-4"
+              etapes={[
+                {
+                  libelle: "Part A — Salaires",
+                  valeur: eur(detailAJ.A),
+                  detail: "Part des salaires de référence, dans la limite du seuil de SR.",
+                },
+                {
+                  libelle: "Part B — Heures",
+                  valeur: eur(detailAJ.B),
+                  detail: "Part des heures retenues, dans la limite du seuil de 507 h.",
+                },
+                {
+                  libelle: "Part C — Part fixe",
+                  valeur: eur(detailAJ.C),
+                  detail: data.annexe === "A8" ? "Part fixe de l'annexe 8." : "Part fixe de l'annexe 10.",
+                },
+                {
+                  libelle: "Plancher et plafond",
+                  valeur: eur(detailAJ.plancher) + " / " + eur(detailAJ.plafond),
+                  detail: "Valeurs extrêmes : l'AJ ne peut pas descendre plus bas, ni monter plus haut.",
+                },
+                {
+                  libelle: "AJ brute du droit en cours",
+                  valeur: eur(detailAJ.aj),
+                  detail: detailAJ.plancherApplique
+                    ? "Le plancher s'applique."
+                    : detailAJ.plafondApplique
+                      ? "Le plafond s'applique."
+                      : "Calculée sur les " + nb(affOuverture.nht, 0) + " h et " + eur(affOuverture.sr, 0) + " de la période d'ouverture.",
+                },
+              ]}
+            />
+          )}
           {sim.ajBrute > 0 ? (
             <table className="num w-full text-sm">
               <tbody className="divide-y divide-line-soft">
