@@ -37,6 +37,15 @@ Pour chaque contrat :
 Les contrats servent à deux choses : compter les **507 h** et calculer l'**allocation journalière**.
 Le revenu d'une activité hors spectacle réduit l'ARE du mois mais ne compte pas dans les 507 h.
 
+### Saisie assistée
+
+- **Les employeurs déjà saisis sont proposés** : le champ *Employeur* complète les noms
+  présents dans vos contrats. Un même employeur se saisit une fois.
+- **Un contrat se duplique** : le bouton (icône de copie) recopie employeur, type, volume, brut
+  et jours d'AEM. Il ne reste qu'à ajuster les dates — pratique pour une saison qui se répète.
+- **Sur téléphone**, les champs numériques ouvrent le pavé numérique (chiffres et virgule),
+  pas le clavier complet.
+
 ### Franchise congés payés : les jours de l'AEM
 
 Le guide de France Travail calcule la franchise congés payés sur les **jours de travail effectifs
@@ -103,6 +112,11 @@ renvoient en arrière ; le focus revient toujours sur le bouton qui a ouvert la 
 fiscalité. **Importer** le relit sur un autre poste. À traiter comme un document personnel : il
 contient vos salaires en clair.
 
+La barre latérale affiche la date du **dernier export** : elle dit quand vous avez sauvegardé
+pour la dernière fois. Tant que cette date n'apparaît pas, vos données ne sont que dans ce
+navigateur — un nettoyage du cache les effacerait. Le classeur Excel compte aussi comme une
+sauvegarde.
+
 ---
 
 ## 2. Lire le tableau de bord
@@ -114,6 +128,20 @@ contient vos salaires en clair.
   faire pour le droit suivant.
 - **Points de vigilance** : ce sont les échéances qui pueden vous coûter le droit (seuil non atteint,
   jour non indemnisable, franchise qui aboutit à zéro). Chaque point est daté.
+
+### Comprendre d'où vient un montant
+
+Un montant affiché sans son calcul ne rassure personne : on le compare à son courrier France
+Travail, pas à son intuition. Deux blocs se déplient, repliés par défaut pour ne pas noyer la
+page.
+
+- **Comment l'AJ brute est calculée** (page *Mon droit*) : les parts A (salaires), B (heures) et
+  C (part fixe), le plancher et le plafond de l'AJ, et l'AJ brute du droit en cours.
+- **Comment c'est calculé** (page *Suivi mensuel*) : les jours de travail, les jours non
+  indemnisables, la marge, les franchises et le délai, l'ARE et le net versé.
+
+Les deux reprennent les règles telles qu'elles sont appliquées par le moteur, avec les
+montants de votre dossier : rien n'y est inventé.
 
 ---
 
