@@ -27,7 +27,7 @@ npm run dev       # http://localhost:3000
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | les 163 tests unitaires (vitest) |
-| `npm run test:e2e` | les 36 scénarios de bout en bout (Playwright) |
+| `npm run test:e2e` | les 37 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
 | `npm run test:e2e:ui` | les scénarios en mode interactif (mise au point) |
