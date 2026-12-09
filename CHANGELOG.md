@@ -5,6 +5,19 @@ archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
 
 ## Non publié
 
+### CI : le job « Audit des dépendances » repasse au vert
+
+- les dépendances transitives d’**exceljs** (chemin Node : `archiver`,
+  `unzipper`, `uuid`) sont épinglées par `overrides` dans `package.json` :
+  `unzipper` passe de 0.10.14 à 0.12.5 (avis GHSA-2756-j7rr-9464,
+  écriture de fichier arbitraire) et `uuid` de 8.3.2 à 11.1.1 ;
+- l’avis qui bloquait la CI était donc lié à `exceljs`, **pas** à la
+  nouvelle dépendance de lecture des PDF. Le bundle navigateur embarque
+  `jszip`, pas ces paquets : le code concerné n’atteint pas le site ;
+- **un scénario de bout en bout** couvre désormais l’export Excel (le
+  classeur téléchargé est une archive zip valide) : le chemin touché par
+  ces dépendances n’est plus à l’abri du hasard.
+
 ### Import de la notification d’admission (PDF)
 
 - **le courrier se dépose** : le PDF de la notification d’admission (ou de réadmission) est déposé
