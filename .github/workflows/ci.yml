@@ -119,12 +119,20 @@ jobs:
 
       - name: Dépendances de production (bloquant)
         # Ce qui part chez l'utilisateur : une vulnérabilité haute ou critique
-        # arrête la CI. Le correctif automatique propose par npm est une
+        # arrête la CI. Le correctif automatique proposé par npm est une
         # rupture de version majeure : la mise à jour se fait à la main.
+        #
+        # Les dépendances transitives d’exceljs (chemin Node : archiver,
+        # unzipper, uuid) sont épinglées par `overrides` dans package.json :
+        # sans cela, `unzipper <= 0.12.3` (écriture de fichier arbitraire)
+        # bloque la CI. Le bundle navigateur embarque jszip, pas ces paquets :
+        # ce code n’atteint jamais l’utilisateur.
         run: npm audit --omit=dev --audit-level=high
 
       - name: Dépendances de développement (rapport)
         # Vitest et ses dépendances sont signalés par l'auditeur (Tinypool).
+        # L’avis sur `glob` (via archiver-utils, chemin Node d’exceljs) est
+        # modéré : il ne bloque donc pas la CI.
         # Ils ne sont pas dans le site publié : le rapport est visible dans le
         # journal, sans bloquer la CI.
         continue-on-error: true
