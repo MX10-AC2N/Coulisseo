@@ -6,6 +6,7 @@ import { Card, Field, Segmented, InputSuffix, PageHeader, Badge, eur, nb } from 
 import { AJ_MIN, calculAJ, formatDateFR, repartitionFranchiseSalaires } from '../lib/calculs';
 import { confusionNet, netAttenduPourBrut, praIncomplet } from '../lib/notification';
 import DetailCalcul from '../components/DetailCalcul';
+import ImportNotificationCard from '../components/ImportNotificationCard';
 
 const MonAJPage: React.FC = () => {
   const { data, updateField } = useIntermittence();
@@ -43,6 +44,8 @@ const MonAJPage: React.FC = () => {
         accent="et mes paramètres"
         description="Paramètres de votre situation. L'AJ, les franchises et le suivi mensuel se calculent à partir de vos contrats."
       />
+
+      <ImportNotificationCard />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Situation" icon={<CalendarDays className="h-4 w-4" />} bodyClassName="p-5 space-y-5">
