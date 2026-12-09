@@ -9,6 +9,7 @@
 | Tailwind CSS 3 | thème sombre (jetons sémantiques dans `tailwind.config.js`) |
 | Vitest | tests |
 | ExcelJS | export Excel |
+| pdf.js | lecture du PDF de la notification (chargé à la demande) |
 | lucide-react | icônes |
 
 Aucune requête réseau à l'exécution, aucune police externe, aucune dépendance de rendu SVG : tout
@@ -25,8 +26,8 @@ npm run dev       # http://localhost:3000
 |---|---|
 | `npm run dev` | serveur de développement |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | les 154 tests unitaires (vitest) |
-| `npm run test:e2e` | les 27 scénarios de bout en bout (Playwright) |
+| `npm test` | les 163 tests unitaires (vitest) |
+| `npm run test:e2e` | les 36 scénarios de bout en bout (Playwright) |
 | `npm run build` | typecheck + build de production dans `dist/` |
 | `npm run check` | typecheck + tests + build, exactement comme la CI |
 | `npm run test:e2e:ui` | les scénarios en mode interactif (mise au point) |
@@ -45,6 +46,8 @@ src/
 │   ├── actions.ts        liste d'actions : sources automatiques, tri, échéances
 │   ├── comparaison.ts    comparateur de scénarios (A / B / A+B)
 │   ├── importActivite.ts lecture d'une période d'activité collée
+│   ├── importNotification.ts lecture d'une notification d'admission ARE
+│   ├── pdf.ts             extraction du texte d'un PDF, dans le navigateur
 │   └── retraite.ts       trimestres de retraite
 ├── pages/        un écran par route (chargées à la demande)
 ├── components/   design system (ui.tsx), navigation (barre latérale, barre basse),

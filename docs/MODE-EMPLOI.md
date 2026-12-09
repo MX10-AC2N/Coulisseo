@@ -149,6 +149,33 @@ montants de votre dossier : rien n'y est inventé.
 
 La page **Mon droit** confront votre notification à vos contrats. Deux pièges y sont détectés.
 
+### Importer le courrier
+
+Le courrier d'admission (ou de réadmission) est un PDF : déposez-le dans la carte
+**Importer ma notification France Travail** (page *Mon droit*). Le PDF est lu **sur votre
+poste** — il n'est jamais envoyé, et rien n'est gardé sur le disque.
+
+L'application en relève :
+
+- l'allocation journalière **nette** annoncée ;
+- la date à partir de laquelle vous êtes **indemnisable** ;
+- la **date anniversaire** et la fin du contrat qui a **ouvert le droit** ;
+- le **salaire de référence** et le nombre d'**heures travaillées** ;
+- la **période qui a ouvert le droit** et les **jours travaillés** de l'AEM ;
+- les **franchises** (congés payés, salaires) et leur part mensuelle.
+
+Elle montre d'abord ce qu'elle a compris, avec la phrase du courrier d'où elle tire chaque
+valeur. **Remplir mon droit** écrit alors ces valeurs à la place des actuelles ; un champ que
+le courrier ne mentionne pas n'est pas touché, il est signalé comme tel.
+
+Le net annoncé est recalculé en brut à partir du salaire de référence et des heures du
+courrier : c'est ce montant que l'application écrit dans « AJ brute de votre notification ».
+Si le net retrouvé ne correspond pas, l'application invite à vérifier l'annexe (8 ou 10) et
+le taux de CSG (6,2 % ou 3,8 %).
+
+Un PDF scanné (une simple image) n'a pas de texte lisible : collez alors le texte du courrier —
+la même lecture s'applique — ou saisissez les quelques paramètres à la main.
+
 ### L'allocation journalière nette, pas brute
 
 La notification annonce l'allocation **nette** (avant le prélèvement à la source de l'impôt sur le
@@ -179,7 +206,6 @@ suivant, comme France Travail les applique.
 ---
 
 ## 4. Anticiper
-
 
 La page **Réexamen** fait trois choses : projeter, comparer, recommander.
 
