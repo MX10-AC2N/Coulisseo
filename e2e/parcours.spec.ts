@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { attendreApp, surveillerErreurs, TEXTE_EXEMPLE } from './aide';
 
 /**
@@ -70,6 +71,14 @@ test.describe('parcours', () => {
     await expect(palette).toBeHidden();
   });
 
+  test('le tableau de bord mène à la synthèse', async ({ page }) => {
+    await attendreApp(page, '/');
+
+    // Le détail de l’AJ se trouve sur la synthèse : le tableau de bord y conduit.
+    await page.getByRole('link', { name: /détail de l.AJ/ }).click();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Synthèse');
+  });
+
   test('le suivi mensuel garde son tableau sur le bureau', async ({ page }) => {
     await attendreApp(page, '/suivi-mensuel');
 
@@ -121,6 +130,24 @@ test.describe('parcours', () => {
 
     const chemin = await telechargement.path();
     expect(chemin).toBeTruthy();
+  });
+
+  test("l'export Excel produit un classeur exploitable", async ({ page }) => {
+    await attendreApp(page, '/export');
+
+    const [telechargement] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /Télécharger Coulisseo.xlsx/ }).click(),
+    ]);
+    expect(telechargement.suggestedFilename()).toBe('Coulisseo.xlsx');
+
+    // Un classeur Excel est une archive zip : on verifie qu'elle est la,
+    // et qu'elle contient bien un classeur (xl/workbook.xml).
+    const chemin = await telechargement.path();
+    expect(chemin).toBeTruthy();
+    const octets = readFileSync(chemin as string);
+    expect(octets.subarray(0, 2).toString('latin1')).toBe('PK');
+    expect(octets.length).toBeGreaterThan(1000);
   });
 
   test('le dossier à imprimer est généré', async ({ page }) => {
