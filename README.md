@@ -39,17 +39,18 @@ Rien ne sort de votre navigateur : pas de compte, pas de serveur, pas de traqueu
 | **Comparateur** | Deux contrats envisagés comparés côte à côte, et leur cumul : AJ du prochain droit, écart par jour, gain sur 12 mois. |
 | **Fiscalité** | Frais réels ou abattement, montants ARE à reporter, CESU et vigilance, calendrier des échéances — avec les cases de la déclaration. |
 | **Dossier** | Votre situation mise en page comme une feuille A4, prête à imprimer ou à exporter en PDF. |
-| **Données** | Tout est stocké dans votre navigateur. Exportez en JSON pour le sauvegarder, importez-le sur un autre poste. Collez un relevé de périodes d'activité pour pré-remplir vos contrats — jours de l’AEM compris. |
+| **Données** | Tout est stocké dans votre navigateur. Exportez en JSON pour le sauvegarder, importez-le sur un autre poste. Collez un relevé de périodes d'activité pour pré-remplir vos contrats — jours de l’AEM compris. Déposez votre notification France Travail (PDF) : le courrier est lu sur votre poste et remplit vos dates de droit, votre AJ et vos franchises. |
 
 Détail de chaque écran : [docs/MODE-EMPLOI.md](docs/MODE-EMPLOI.md).
 
-Votre **notification France Travail** est confrontée à vos contrats : l'application y repère le
+Votre **notification France Travail** peut être **importée** (page *Mon droit*, PDF du courrier) :
+les dates du droit, le salaire de référence, les heures et les franchises sont lus dans la lettre, puis écrits dans vos paramètres après votre validation. Elle est aussi confrontée à vos contrats : l'application y repère le
 montant **net** (et non brut) annoncé par France Travail, et signale quand les contrats de la
 période qui a ouvert votre droit manquent — la franchise congés payés est alors
 sous-estimée, et le mois annonce plus de jours d'ARE qu'il n'en sera versés.
 
-Le code est couvert par **181 tests** : 154 tests unitaires sur le moteur de calcul (les exemples
-chiffrés du guide France Travail), et 27 scénarios de bout en bout qui pilotent le build de
+Le code est couvert par **199 tests** : 163 tests unitaires sur le moteur de calcul (les exemples
+chiffrés du guide France Travail), et 36 scénarios de bout en bout qui pilotent le build de
 production comme un utilisateur — sur ordinateur et sur téléphone. La CI les exécute à chaque push,
 et rien n'est publié sur GitHub Pages si l'un échoue.
 

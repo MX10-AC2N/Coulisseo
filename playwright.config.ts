@@ -43,7 +43,7 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: ['**/parcours.spec.ts', '**/saisie.spec.ts', '**/accessibilite.spec.ts', '**/notification.spec.ts', '**/sauvegarde.spec.ts', '**/dbg.spec.ts'],
+      testMatch: ['**/parcours.spec.ts', '**/saisie.spec.ts', '**/accessibilite.spec.ts', '**/notification.spec.ts', '**/notification-import.spec.ts', '**/sauvegarde.spec.ts', '**/dbg.spec.ts'],
     },
     // Téléphone : la saisie doit rester possible sans défilement horizontal.
     {

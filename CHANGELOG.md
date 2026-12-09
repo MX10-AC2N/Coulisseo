@@ -5,6 +5,25 @@ archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
 
 ## Non publié
 
+### Import de la notification d’admission (PDF)
+
+- **le courrier se dépose** : le PDF de la notification d’admission (ou de réadmission) est déposé
+  dans la page *Mon droit*. Il est lu **sur le poste de l’utilisateur** (pdf.js, chargé à la
+  demande) : rien n’est envoyé, et le PDF n’est pas gardé ;
+- **ce qui est lu** : l’AJ nette annoncée, la date à partir de laquelle l’utilisateur est
+  indemnisable, la date anniversaire, la fin du contrat qui a ouvert le droit, la période qui a
+  ouvert le droit et ses jours travaillés, le salaire de référence, les heures travaillées et les
+  franchises (congés payés, salaires) ;
+- **chaque valeur est justifiée** : l’import affiche la phrase du courrier d’où elle est tirée,
+  puis ce qu’il va écrire à la place des valeurs actuelles. Un champ que le courrier ne mentionne
+  pas n’est pas touché ;
+- **le net est recalculé en brut** : à partir du salaire de référence et des heures du courrier. Si
+  le net retrouvé ne correspond pas au net annoncé, l’application invite à vérifier l’annexe
+  (8 ou 10) et le taux de CSG (6,2 % ou 3,8 %) ;
+- un **PDF scanné** n’a pas de texte lisible : le texte du courrier peut être collé à la place, la
+  lecture est la même ;
+- **9 tests unitaires** et **3 scénarios de bout en bout** nouveaux.
+
 ### Confiance et sauvegarde
 
 - **le détail des calculs se déplie** : « Comment l'AJ brute est calculée » (page *Mon droit*)
