@@ -16,6 +16,6 @@
 
 ## Vérifications
 
-- [ ] `npm run check` passe (typage + 154 tests + build)
+- [ ] `npm run check` passe (typage + 163 tests + build)
 - [ ] La CI est verte
 - [ ] J'ai lu la section [Contribuer](CONTRIBUTING.md)
