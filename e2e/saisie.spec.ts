@@ -18,6 +18,8 @@ test.describe('saisie', () => {
     await repartirDeZero(page);
     await page.getByRole('link', { name: 'Contrats', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Contrats');
+    // La reinitialisation a bien vide la table : la ligne ajoutee est la premiere.
+    await expect(page.locator('table tbody tr:has(input)')).toHaveCount(0);
 
     // On ne compte que les lignes de contrat : chaque mois du tableau
     // commence par une ligne d'en-tête, sans champ modifiable.
@@ -102,6 +104,7 @@ test.describe('saisie', () => {
   test('les jours de l’AEM changent la franchise congés payés', async ({ page }) => {
     await repartirDeZero(page);
     await page.getByRole('link', { name: 'Contrats', exact: true }).click();
+    await expect(page.locator('table tbody tr:has(input)')).toHaveCount(0);
 
     // Une journée courte : 60 h, mais 20 jours de travail réels.
     await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
@@ -119,6 +122,34 @@ test.describe('saisie', () => {
     // Avec 20 jours réels, elle vaut ⌊20 × 2,5 / 24⌋ = 2 jours.
     await expect(page.getByText(/⌊20 jours travaillés/)).toBeVisible();
     await expect(page.getByText('D’après les jours de travail effectifs saisis sur vos AEM.')).toBeVisible();
+  });
+
+  test('les employeurs déjà saisis sont proposés, et le clavier est adapté', async ({ page }) => {
+    await attendreApp(page, '/contrats');
+
+    // La liste des employeurs connus alimente les champs de saisie.
+    const liste = page.locator('#coulisseo-employeurs option');
+    await expect(liste.first()).toHaveAttribute('value', /.+/);
+    const champ = page.locator('table input[aria-label="Employeur du contrat"]').first();
+    await expect(champ).toHaveAttribute('list', 'coulisseo-employeurs');
+
+    // Sur téléphone, le pavé numérique doit être proposé.
+    const volume = page.locator('table input[aria-label^="Nombre"]').first();
+    await expect(volume).toHaveAttribute('inputmode', 'decimal');
+  });
+
+  test('un contrat se duplique en un clic', async ({ page }) => {
+    await attendreApp(page, '/contrats');
+
+    const lignes = page.locator('table tbody tr:has(input)');
+    const avant = await lignes.count();
+    const employeur = await page.locator('table input[aria-label="Employeur du contrat"]').first().inputValue();
+
+    await page.getByRole('button', { name: /^Dupliquer le contrat/ }).first().click();
+    await expect(lignes).toHaveCount(avant + 1);
+
+    // La copie reprend les valeurs : il ne reste qu’à ajuster les dates.
+    await expect(page.locator('table input[aria-label="Employeur du contrat"]').nth(1)).toHaveValue(employeur);
   });
 
   test('le comparateur n’affiche rien tant qu’aucune hypothèse n’est remplie', async ({ page }) => {
