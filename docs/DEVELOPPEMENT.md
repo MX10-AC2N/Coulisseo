@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | React 19 + TypeScript (strict) | interface |
-| Vite 4 | build et serveur de développement |
+| Vite 7 | build et serveur de développement |
 | Tailwind CSS 3 | thème sombre (jetons sémantiques dans `tailwind.config.js`) |
-| Vitest | tests |
+| Vitest 4 | tests |
 | ExcelJS | export Excel |
 | pdf.js | lecture du PDF de la notification (chargé à la demande) |
 | lucide-react | icônes |
@@ -21,6 +21,10 @@ est en SVG natif, pour que l'application reste hors ligne et sans trace.
 npm install
 npm run dev       # http://localhost:3000
 ```
+
+`npm ci` installe exactement les versions du verrou : c'est ce que fait la CI.
+Pour **modifier** les dépendances, il faut npm 11 ou plus : npm 10.9 échoue sur
+le jeu de peers de Vitest 4 (bug d'arborist, `Cannot read properties of null`).
 
 | Script | Effet |
 |---|---|
