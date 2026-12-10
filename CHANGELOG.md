@@ -5,6 +5,21 @@ archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
 
 ## Non publié
 
+### Outil de build : Vite 7 et Vitest 4
+
+- **Vite 4 → Vite 7** (7.3.8) et **Vitest 1 → Vitest 4** (4.1.12), avec
+  `@vitejs/plugin-react` 5. Tailwind CSS 3 est conservé ;
+- l’avis de sécurité sur Vite (<= 6.4.3) et les avis critiques sur Vitest,
+  `tinypool` et `cross-spawn` disparaissent : le rapport d’audit des
+  dépendances de développement passe de 14 avis (dont 3 critiques) à 5 avis
+  modérés, tous dans le chemin Node d’exceljs ;
+- aucun code de l’application n’a été modifié : le moteur de calcul, les
+  écrans et les tests sont inchangés. Les 163 tests unitaires et les 37
+  scénarios de bout en bout passent sur le nouveau build ;
+- le bundle PDF gagne 35 ko (370 → 335 ko) ;
+- `npm ci` fonctionne avec npm 10 ; pour **modifier** les dépendances, il
+  faut npm 11 : npm 10.9 échoue sur le jeu de peers de Vitest 4.
+
 ### CI : le job « Audit des dépendances » repasse au vert
 
 - les dépendances transitives d’**exceljs** (chemin Node : `archiver`,

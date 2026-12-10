@@ -24,6 +24,8 @@ jobs:
       fail-fast: false
       matrix:
         node: ['20', '22']
+    # Vite 7 exige Node ^20.19 ou >= 22.12 : setup-node installe la
+    # dernière version de chaque ligne, la condition est donc remplie.
     steps:
       - name: Récupérer les sources
         uses: actions/checkout@v7
@@ -130,9 +132,9 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Dépendances de développement (rapport)
-        # Vitest et ses dépendances sont signalés par l'auditeur (Tinypool).
-        # L’avis sur `glob` (via archiver-utils, chemin Node d’exceljs) est
-        # modéré : il ne bloque donc pas la CI.
+        # Il ne reste que des avis modérés, tous dans le chemin Node d'exceljs
+        # (`glob` via archiver-utils) : ils ne bloquent pas la CI et n'atteignent
+        # pas le site publié, dont le bundle embarque `jszip`.
         # Ils ne sont pas dans le site publié : le rapport est visible dans le
         # journal, sans bloquer la CI.
         continue-on-error: true
