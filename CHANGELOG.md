@@ -5,6 +5,8 @@ archivé, et publié dans une GitHub Release. La version du paquet suit le tag.
 
 ## Non publié
 
+## v2.2.0 — 2026-12-10
+
 ### Outil de build : Vite 7 et Vitest 4
 
 - **Vite 4 → Vite 7** (7.3.8) et **Vitest 1 → Vitest 4** (4.1.12), avec
