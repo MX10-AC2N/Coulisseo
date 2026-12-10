@@ -1,7 +1,7 @@
 import React from 'react';
 import { useIntermittence } from '../context/IntermittenceContext';
 import { useSimulation } from '../hooks/useSimulation';
-import { Plus, Trash2, AlertTriangle, Info } from 'lucide-react';
+import { Plus, Trash2, AlertTriangle, Info, Copy } from 'lucide-react';
 import { Card, Kpi, Notice, Badge, PageHeader, Aide, eur, nb } from '../components/ui';
 import { TYPES, GROUPES } from '../lib/typesContrat';
 import ExamenAnniversaire from '../components/ExamenAnniversaire';
@@ -27,6 +27,27 @@ const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
  * téléphone : sur petit écran, les champs sont empilés, chacun avec son
  * étiquette, pour que rien ne soit hors de portée du doigt.
  */
+/**
+ * Duplique un contrat : meme employeur, meme volume, meme brut, memes dates.
+ *
+ * Un contrat se reproduit souvent (une saison, une serie de dates) : dupliquer
+ * evite de ressaisir six champs, il ne reste qu'a ajuster les dates.
+ */
+const dupliquerContrat = (c: Contrat, ajouter: (liste: Partial<Contrat>[]) => void) => {
+  ajouter([
+    {
+      date: c.date,
+      dateFin: c.dateFin,
+      employeur: c.employeur,
+      type: c.type,
+      nombre: c.nombre,
+      brut: c.brut,
+      annexe: c.annexe,
+      joursTravaille: c.joursTravaille,
+    },
+  ]);
+};
+
 const CarteContrat: React.FC<{
   c: Contrat;
   t: (typeof TYPES)[TypeContrat];
@@ -35,7 +56,8 @@ const CarteContrat: React.FC<{
   inPRA: boolean;
   multiAnnexe: boolean;
 }> = ({ c, t, heures, compte, inPRA, multiAnnexe }) => {
-  const { updateContrat, removeContrat } = useIntermittence();
+  const { updateContrat, removeContrat, addContrats } = useIntermittence();
+  const dupliquer = (contrat: Contrat) => dupliquerContrat(contrat, addContrats);
   const etiquette = 'block text-[11px] font-medium uppercase tracking-wide text-ink-faint';
 
   return (
@@ -59,6 +81,15 @@ const CarteContrat: React.FC<{
         >
           {nb(heures, 1)} h
         </span>
+        <button
+          type="button"
+          onClick={() => dupliquer(c)}
+          aria-label={`Dupliquer le contrat ${c.employeur || ''}`}
+          title="Dupliquer ce contrat"
+          className="btn-icon rounded-full p-1.5 text-ink-faint transition hover:bg-lime-400/12 hover:text-lime-200"
+        >
+          <Copy className="h-4 w-4" />
+        </button>
         <button
           type="button"
           onClick={() => removeContrat(c.id)}
@@ -96,6 +127,8 @@ const CarteContrat: React.FC<{
             value={c.employeur}
             onChange={(e) => updateContrat(c.id, 'employeur', e.target.value)}
             className="input-sm mt-1"
+            list="coulisseo-employeurs"
+            autoComplete="off"
             placeholder={c.type === 'Arret' ? 'Motif (facultatif)' : c.type === 'Formation' ? 'Organisme' : 'Employeur'}
           />
         </label>
@@ -143,6 +176,7 @@ const CarteContrat: React.FC<{
           {t.aNombre ? (
             <input
               type="number"
+              inputMode="decimal"
               value={c.nombre}
               min="0"
               step={c.type === 'Cachet' || c.type === 'Arret' ? 1 : 0.5}
@@ -157,6 +191,7 @@ const CarteContrat: React.FC<{
           Jours (AEM)
           <input
             type="number"
+            inputMode="decimal"
             min={0}
             value={c.joursTravaille ?? ''}
             placeholder="—"
@@ -172,6 +207,7 @@ const CarteContrat: React.FC<{
           {t.aBrut ? (
             <input
               type="number"
+              inputMode="decimal"
               value={c.brut}
               min="0"
               step="0.01"
@@ -192,7 +228,8 @@ const CarteContrat: React.FC<{
 };
 
 const ContratsPage: React.FC = () => {
-  const { data, updateContrat, addContrat, removeContrat } = useIntermittence();
+  const { data, updateContrat, addContrat, removeContrat, addContrats } = useIntermittence();
+  const dupliquer = (contrat: Contrat) => dupliquerContrat(contrat, addContrats);
   const sim = useSimulation();
   const { affiliation: aff } = sim;
   const dansPRA = new Set(aff.contrats.map((c) => c.id));
@@ -200,6 +237,8 @@ const ContratsPage: React.FC = () => {
   const margeParMois = new Map(sim.suivi.mois.map((m) => [m.cle, m]));
   const plafondEns = data.plus50ans ? PLAFOND_ENSEIGNEMENT_50_ANS : PLAFOND_ENSEIGNEMENT;
   const nbCols = data.multiAnnexe ? 10 : 9;
+  // Employeurs deja saisis : ils sont proposes dans les champs (gain de saisie).
+  const employeursConnus = [...new Set(data.contrats.map((c) => c.employeur).filter(Boolean))].sort();
 
   const groupes: { cle: string; items: typeof contrats }[] = [];
   for (const c of contrats) {
@@ -349,6 +388,8 @@ const ContratsPage: React.FC = () => {
                             value={c.employeur}
                             onChange={(e) => updateContrat(c.id, 'employeur', e.target.value)}
                             className="input-sm w-full min-w-[120px]"
+                            list="coulisseo-employeurs"
+                            autoComplete="off"
                             placeholder={c.type === 'Arret' ? 'Motif (facultatif)' : c.type === 'Formation' ? 'Organisme' : 'Employeur'}
                             aria-label="Employeur du contrat"
                           />
@@ -391,6 +432,7 @@ const ContratsPage: React.FC = () => {
                             <div className="flex items-center justify-end gap-1">
                               <input
                                 type="number"
+                                inputMode="decimal"
                                 value={c.nombre}
                                 onChange={(e) => updateContrat(c.id, 'nombre', Math.max(0, parseFloat(e.target.value) || 0))}
                                 className="input-sm w-20 text-right"
@@ -409,6 +451,7 @@ const ContratsPage: React.FC = () => {
                         <td className="px-2 py-1.5">
                           <input
                             type="number"
+                            inputMode="decimal"
                             min={0}
                             value={c.joursTravaille ?? ''}
                             placeholder="—"
@@ -423,6 +466,7 @@ const ContratsPage: React.FC = () => {
                           {t.aBrut ? (
                             <input
                               type="number"
+                              inputMode="decimal"
                               value={c.brut}
                               onChange={(e) => updateContrat(c.id, 'brut', Math.max(0, parseFloat(e.target.value) || 0))}
                               className="input-sm w-24 text-right"
@@ -445,13 +489,24 @@ const ContratsPage: React.FC = () => {
                           {t.aBrut && heures > 0 && <div className="mt-0.5 whitespace-nowrap text-[11px] text-ink-faint">{nb(c.brut / heures, 1)} €/h</div>}
                         </td>
                         <td className="px-2 py-1.5">
-                          <button
-                            onClick={() => removeContrat(c.id)}
-                            className="rounded-full p-1.5 text-ink-faint transition hover:bg-rose-400/12 hover:text-rose-400 group-hover:text-ink-faint"
-                            title="Supprimer"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          <div className="flex items-center justify-end gap-0.5">
+                            <button
+                              onClick={() => dupliquer(c)}
+                              className="rounded-full p-1.5 text-ink-faint transition hover:bg-lime-400/12 hover:text-lime-200"
+                              title="Dupliquer ce contrat"
+                              aria-label={`Dupliquer le contrat ${c.employeur || ''}`}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => removeContrat(c.id)}
+                              className="rounded-full p-1.5 text-ink-faint transition hover:bg-rose-400/12 hover:text-rose-400 group-hover:text-ink-faint"
+                              title="Supprimer"
+                              aria-label={`Supprimer le contrat ${c.employeur || ''}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -461,6 +516,13 @@ const ContratsPage: React.FC = () => {
             })}
           </table>
         </div>
+        {/* Employeurs deja saisis : proposes dans les champs de saisie. */}
+        <datalist id="coulisseo-employeurs">
+          {employeursConnus.map((e) => (
+            <option key={e} value={e} />
+          ))}
+        </datalist>
+
         {/* Cartes : la version mobile de la grille. */}
         <ul className="space-y-4 px-1 lg:hidden" data-testid="contrats-cartes">
           {groupes.map((g) => {

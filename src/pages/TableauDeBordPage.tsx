@@ -211,7 +211,14 @@ const TableauDeBordPage: React.FC = () => {
           variant="dark"
           value={sim.ajBrute > 0 ? eur(sim.ajBrute) : 'Non éligible'}
           sub={sim.ajBrute > 0 ? `${eur(sim.retenues.net)} net / jour` : undefined}
-          footer={<>Fin du droit : {formatDateFR(sim.dateFinDroit)}</>}
+          footer={
+            <>
+              Fin du droit : {formatDateFR(sim.dateFinDroit)} ·{' '}
+              <Link to="/synthese" className="text-lime-300 hover:underline">
+                détail de l'AJ
+              </Link>
+            </>
+          }
         />
         <Kpi
           label="Revenus nets"
